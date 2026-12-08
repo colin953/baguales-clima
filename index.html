@@ -107,7 +107,12 @@ body { padding: 0 16px 40px; }
 .bx-table .bx-l { text-align: left; }
 .bx-table td.bx-note { white-space: normal; min-width: 200px; color: var(--color-fg-muted); }
 .bx-more { align-self: flex-start; }
-.bx details summary, #about summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.bx details summary, .bx-rose-nav { display: flex; align-items: center; gap: 8px; margin-top: var(--cds-gap-sm); background: #e1e4e8; border-radius: var(--cds-radius); padding: 4px; }
+.bx-rose-when { flex: 1; text-align: center; font-size: var(--cds-font-size-caption); }
+.bx-rose-when b { font-weight: var(--cds-font-weight-medium); }
+.bx-arrow { font: inherit; font-size: 12px; width: 30px; height: 26px; border: 0; border-radius: 4px; background: #2f74c0; color: #fff; cursor: pointer; flex: none; }
+.bx-arrow:disabled { opacity: 0.3; cursor: default; }
+#about summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
 #about ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; color: var(--color-fg-muted); line-height: 1.5; }
 .bx-melt-key { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: #b39ddb; margin-right: 4px; vertical-align: -1px; }
 </style>
@@ -273,7 +278,22 @@ body { padding: 0 16px 40px; }
     </div>
     <div class="bx-legend" aria-label="Rangos de velocidad del viento">
       <span><i class="bx-sw" data-i="0"></i>1–25 km/h</span><span><i class="bx-sw" data-i="1"></i>26–40 km/h</span><span><i class="bx-sw" data-i="2"></i>41–60 km/h</span><span><i class="bx-sw" data-i="3"></i>60+ km/h</span>
-      <span>Las rosas cubren todo el rango de esta página y usan la misma escala.</span>
+      <span>Las dos rosas usan la misma escala.</span>
+    </div>
+    <div class="bx-card" id="rosa-ventana">
+      <div class="bx-presets" role="group" aria-label="Período de las rosas de vientos">
+        <button type="button" class="bx-btn" data-rlen="all">Todo el rango</button>
+        <button type="button" class="bx-btn" data-rlen="obs">Día de obs.</button>
+        <button type="button" class="bx-btn" data-rlen="72">72 horas</button>
+        <button type="button" class="bx-btn" data-rlen="24">24 horas</button>
+        <button type="button" class="bx-btn" data-rlen="12">12 horas</button>
+        <button type="button" class="bx-btn" data-rlen="6">6 horas</button>
+      </div>
+      <div class="bx-rose-nav">
+        <button type="button" class="bx-arrow" data-rstep="-1" aria-label="Período anterior de las rosas">◀</button>
+        <div class="bx-rose-when">Rosas: <b data-draw="val" data-fmt="time" data-source="rwindow" data-field="from" data-row="0">—</b> a <b data-draw="val" data-fmt="time" data-source="rwindow" data-field="to" data-row="0">—</b></div>
+        <button type="button" class="bx-arrow" data-rstep="1" aria-label="Período siguiente de las rosas">▶</button>
+      </div>
     </div>
     <div class="bx-card bx-slider-card" id="ventana">
       <div class="bx-muted">Los gráficos de líneas muestran 12 horas: <b data-draw="val" data-fmt="time" data-source="gwindow" data-field="from" data-row="0">—</b> a <b data-draw="val" data-fmt="time" data-source="gwindow" data-field="to" data-row="0">—</b>. Deslice para recorrer el rango.</div>

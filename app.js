@@ -316,13 +316,35 @@ dash.calc('gprecip', {
   },
 });
 
-dash.calc('roses', {
-  inputs: ['readings', 'ranges'],
-  title: 'Rosas de vientos',
-  description: 'Proporción de lecturas por dirección (16 rumbos) y rango de velocidad, para cada estación en el rango elegido en Gráficos. Calma es menos de 1 km/h; las lecturas con posible anemómetro congelado no se cuentan.',
-  fn: (readings, ranges) => {
+// Rose windows: 'all' is the whole range; 'obs' steps by observation day (08:00–07:59); a number is hours.
+const wxRoseLen = (rlen) => (rlen === 'obs' ? 24 : +rlen > 0 ? +rlen : 0) * 3600e3;
+
+dash.calc('rwindow', {
+  inputs: ['ranges'],
+  title: 'Ventana de las rosas de vientos',
+  description: 'El período que cubren las rosas de vientos dentro del rango elegido en Gráficos: todo el rango, o una ventana de 6, 12, 24 o 72 horas o un día de observación (08:00 a 07:59) que se mueve con las flechas. Sin moverla, es la última ventana del rango.',
+  fn: (ranges) => {
     const r = ranges.find((x) => x.page === 'g');
     if (!r || !r.from) return [];
+    const p = dash.params(), rlen = p.rlen || 'all', a = wx.toMs(r.from), b = wx.toMs(r.to);
+    const L = wxRoseLen(rlen);
+    if (!L) return [{ rlen: 'all', from: r.from, to: r.to, start: r.from, prev: false, next: false }];
+    const s0 = rlen === 'obs' ? wx.obsStart(b) : b - L + 60e3;
+    const kmax = Math.max(0, Math.ceil((s0 + L - a) / L) - 1), sMin = s0 - kmax * L;
+    let s = wx.toMs(p.rwin || '');
+    if (isNaN(s)) s = s0;
+    s = Math.min(s0, Math.max(sMin, s0 - Math.round((s0 - s) / L) * L));
+    return [{ rlen, from: wx.fromMs(Math.max(a, s)), to: wx.fromMs(Math.min(b, s + L - 60e3)), start: wx.fromMs(s), prev: s > sMin, next: s < s0 }];
+  },
+});
+
+dash.calc('roses', {
+  inputs: ['readings', 'rwindow'],
+  title: 'Rosas de vientos',
+  description: 'Proporción de lecturas por dirección (16 rumbos) y rango de velocidad, para cada estación en el período elegido para las rosas. Calma es menos de 1 km/h; las lecturas con posible anemómetro congelado no se cuentan.',
+  fn: (readings, rwindow) => {
+    const r = rwindow[0];
+    if (!r) return [];
     const sel = wxIn(readings, r);
     return wx.STATIONS.flatMap((s) => wx.rose(sel.filter((x) => x.station === s.id)).map((x) => ({ station: s.id, ...x })));
   },
@@ -791,13 +813,23 @@ bxTabs.forEach((b) => b.addEventListener('click', () => bxOpen(b.dataset.tab)));
 })();
 
 document.querySelectorAll('.bx-btn[data-preset]').forEach((b) => b.addEventListener('click', () => {
-  dash.setParams({ rpreset: b.dataset.preset, rfrom: null, rto: null, gwin: null });
+  dash.setParams({ rpreset: b.dataset.preset, rfrom: null, rto: null, gwin: null, rwin: null });
+}));
+document.querySelectorAll('.bx-btn[data-rlen]').forEach((b) => b.addEventListener('click', () => {
+  dash.setParams({ rlen: b.dataset.rlen === 'all' ? null : b.dataset.rlen, rwin: null });
+}));
+// Rose arrows step one period back or forward.
+document.querySelectorAll('.bx-arrow[data-rstep]').forEach((b) => b.addEventListener('click', () => {
+  const w = (dash.data('rwindow').data || [])[0];
+  if (!w || w.rlen === 'all') return;
+  const hours = w.rlen === 'obs' ? 24 : +w.rlen;
+  dash.setParams({ rwin: wx.fromMs(wx.toMs(w.start) + (+b.dataset.rstep) * hours * 3600e3) });
 }));
 const bxApply = (k) => {
   const get = (end) => { const el = document.querySelector(`.bx-input[data-page="${k}"][data-end="${end}"]`); return el && el.value ? el.value.replace('T', ' ') : ''; };
   const from = get('from'), to = get('to');
   if (!from || !to) return;
-  dash.setParams({ rpreset: 'custom', rfrom: from <= to ? from : to, rto: from <= to ? to : from, gwin: null });
+  dash.setParams({ rpreset: 'custom', rfrom: from <= to ? from : to, rto: from <= to ? to : from, gwin: null, rwin: null });
 };
 document.querySelectorAll('.bx-apply').forEach((b) => b.addEventListener('click', () => bxApply(b.dataset.page)));
 document.querySelectorAll('.bx-input[data-end]').forEach((el) => el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); bxApply(el.dataset.page); } }));
@@ -825,6 +857,9 @@ document.querySelectorAll('.bx-csv').forEach((b) => b.addEventListener('click', 
 dash.onData(() => {
   const p = dash.params();
   document.querySelectorAll('.bx-btn[data-preset]').forEach((b) => b.classList.toggle('is-active', (p.rpreset || 'obscur') === b.dataset.preset));
+  document.querySelectorAll('.bx-btn[data-rlen]').forEach((b) => b.classList.toggle('is-active', (p.rlen || 'all') === b.dataset.rlen));
+  const rw = dash.data('rwindow'), rwin = rw.status === 'ok' ? rw.data[0] : null;
+  document.querySelectorAll('.bx-arrow[data-rstep]').forEach((b) => { b.disabled = !rwin || (+b.dataset.rstep < 0 ? !rwin.prev : !rwin.next); });
   document.querySelectorAll('.bx-station').forEach((s) => { if (document.activeElement !== s) s.value = p.dst || 'both'; });
   const d = dash.data('dsel');
   document.querySelectorAll('.bx-more').forEach((b) => { b.hidden = !(d.status === 'ok' && d.data.length > wx.tableLimit); });
