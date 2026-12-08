@@ -1,6 +1,6 @@
 // Baguales Clima service worker: the app works offline with the last data it loaded.
 // Bump VERSION when the app files change so phones drop the old copy.
-const VERSION = 'baguales-clima-5';
+const VERSION = 'baguales-clima-6';
 const SHELL = ['./', 'index.html', 'app.js', 'd3.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png'];
 const DATA_KEY = 'https://baguales-clima/datos';
 
