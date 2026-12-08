@@ -617,11 +617,11 @@ dash.draw('chart', (el) => {
   // Per-station graphs share one scale, so the two stations compare at a glance.
   const scaleVals = one ? rows.flatMap((r) => cfg.series.map((s) => r[s.key])).filter((v) => v != null) : all;
   if (!all.length || !w) { wxEmpty(el, 'Sin lecturas en esta ventana', 200); return; }
-  const W = Math.max(el.clientWidth || 320, 240), H = 210;
+  const W = Math.max(el.clientWidth || 320, 240), H = 224;
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', cfg.label);
   let yd = cfg.yDomain || d3.extent(scaleVals);
   if (!cfg.yDomain) { if (cfg.zero != null) yd = [Math.min(yd[0], cfg.zero), Math.max(yd[1], cfg.zero)]; if (cfg.floor0) yd[0] = 0; if (yd[0] === yd[1]) yd = cfg.floor0 ? [0, Math.max(1, yd[1] * 1.2)] : [yd[0] - 1, yd[1] + 1]; }
-  const y = d3.scaleLinear().domain(yd).range([H - 24, 22]);
+  const y = d3.scaleLinear().domain(yd).range([H - 38, 22]);
   if (!cfg.yDomain) y.nice(5);
   const ya = svg.append('g').call(d3.axisLeft(y).ticks(5));
   let wl = 0; ya.selectAll('text').each(function () { wl = Math.max(wl, this.getComputedTextLength()); });
@@ -633,10 +633,35 @@ dash.draw('chart', (el) => {
   for (let t = Math.floor(d0 / 3600e3) * 3600e3; t < d1; t += 3600e3) {
     if (new Date(t).getUTCHours() % 2) continue;
     const xa = x(Math.max(t, d0)), xb = x(Math.min(t + 3600e3, d1));
-    bands.append('rect').attr('x', xa).attr('width', Math.max(0, xb - xa)).attr('y', 22).attr('height', H - 46).style('fill', 'rgba(70,130,200,0.08)');
+    bands.append('rect').attr('x', xa).attr('width', Math.max(0, xb - xa)).attr('y', 22).attr('height', H - 60).style('fill', 'rgba(70,130,200,0.08)');
   }
   svg.append('g').attr('class', 'bx-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.r - m.l)).tickFormat(''));
-  svg.append('g').attr('transform', `translate(0,${H - 24})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l) / 80))).tickFormat((d) => { const t = +d; return t % 86400e3 === 0 ? wx.fmt(wx.fromMs(t), 'date').slice(0, -5) : wx.fromMs(t).slice(11, 16); }));
+  // Hours on the axis; below it a bar of alternating shades, one per calendar day, with "dd de mes" in the middle.
+  svg.append('g').attr('transform', `translate(0,${H - 38})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l) / 80))).tickFormat((d) => wx.fromMs(+d).slice(11, 16)));
+  const dayBar = svg.append('g');
+  for (let t = Math.floor(d0 / 86400e3) * 86400e3; t < d1; t += 86400e3) {
+    const xa = x(Math.max(t, d0)), xb = x(Math.min(t + 86400e3, d1)), dt = new Date(t);
+    dayBar.append('rect').attr('x', xa).attr('width', Math.max(0, xb - xa)).attr('y', H - 17).attr('height', 16)
+      .style('fill', Math.round(t / 86400e3) % 2 ? '#b9d3ee' : '#e1e4e8');
+    if (xb - xa >= 54) dayBar.append('text').attr('x', (xa + xb) / 2).attr('y', H - 5).attr('text-anchor', 'middle').attr('class', 'bx-tiny')
+      .text(`${String(dt.getUTCDate()).padStart(2, '0')} de ${wx.MONTHS[dt.getUTCMonth()]}`);
+  }
+  // Arrows at each end of the strip move the 12-hour window by 6 hours, like the slider.
+  const rg = (dash.data('ranges').data || []).find((r) => r.page === 'g');
+  if (rg && rg.from) {
+    const WIN = 12 * 3600e3, STEP = 6 * 3600e3, ra = wx.toMs(rg.from), rb = wx.toMs(rg.to), end = wx.toMs(w.to);
+    const move = (dir) => {
+      const ne = Math.max(ra + WIN, Math.min(rb, end + dir * STEP));
+      dash.setParams({ gwin: ne >= rb ? null : wx.fromMs(ne) });
+    };
+    [[-1, m.l, '◀', end - WIN > ra], [1, W - m.r - 20, '▶', end < rb]].forEach(([dir, ax, sym, can]) => {
+      const g = dayBar.append('g').style('cursor', can ? 'pointer' : 'default').style('opacity', can ? 1 : 0.3)
+        .attr('role', 'button').attr('aria-label', dir < 0 ? 'Ventana 6 horas antes' : 'Ventana 6 horas después');
+      g.append('rect').attr('x', ax).attr('y', H - 17).attr('width', 20).attr('height', 16).attr('rx', 3).style('fill', '#2f74c0');
+      g.append('text').attr('x', ax + 10).attr('y', H - 5).attr('text-anchor', 'middle').style('fill', '#fff').style('font-size', '10px').text(sym);
+      if (can) g.on('click', () => move(dir));
+    });
+  }
   if (cfg.zero != null && y.domain()[0] < cfg.zero && y.domain()[1] > cfg.zero) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', '#9aa1a9').style('stroke-dasharray', '4 3');
   series.forEach((s) => {
     if (s.arrows) {
@@ -665,9 +690,9 @@ dash.draw('chart', (el) => {
   });
   // Tooltip: values of each series at the nearest time.
   const tip = wxTip(el);
-  const hl = svg.append('line').attr('y1', 22).attr('y2', H - 24).style('stroke', '#9aa1a9').style('visibility', 'hidden');
+  const hl = svg.append('line').attr('y1', 22).attr('y2', H - 38).style('stroke', '#9aa1a9').style('visibility', 'hidden');
   const bis = d3.bisector((d) => d.t).center;
-  svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H - 24).attr('fill', 'transparent')
+  svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H - 38).attr('fill', 'transparent')
     .on('pointermove', (ev) => {
       const t = +x.invert(d3.pointer(ev)[0]);
       const near = series.map((s) => { const d = s.pts[bis(s.pts, t)]; return d && Math.abs(d.t - t) < 20 * 60e3 ? { s, d } : { s, d: null }; });
