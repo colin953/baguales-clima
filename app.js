@@ -399,8 +399,9 @@ dash.draw('tbars', (el) => {
   if (!ok.length) { wxEmpty(el, 'Sin lecturas en este rango', 150); return; }
   el.replaceChildren();
   const W = Math.max(el.clientWidth || 180, 150), H = 180, top = 8, bot = 62;
-  const lo = Math.min(0, ...ok.map((d) => d.v)), hi = Math.max(0, ...ok.map((d) => d.v));
-  const y = d3.scaleLinear().domain(lo === hi ? [lo - 1, hi + 1] : [lo, hi]).nice(4).range([H - bot, top]);
+  // Symmetric scale so 0 °C sits in the middle of the tile, however warm or cold it is.
+  const m = Math.ceil(Math.max(5, ...ok.map((d) => Math.abs(d.v))) / 5) * 5;
+  const y = d3.scaleLinear().domain([-m, m]).range([H - bot, top]);
   const x = d3.scaleBand().domain(items.map((d) => d.label)).range([0, W]).paddingInner(0.3).paddingOuter(0.55);
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
     .attr('aria-label', items.map((d) => `${d.label} ${wx.fmt(d.v, '1')} °C`).join(', '));
