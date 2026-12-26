@@ -658,10 +658,10 @@ dash.draw('chart', (el) => {
     bands.append('rect').attr('x', xa).attr('width', Math.max(0, xb - xa)).attr('y', 22).attr('height', H - 60).style('fill', 'rgba(70,130,200,0.08)');
   }
   svg.append('g').attr('class', 'bx-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.r - m.l)).tickFormat(''));
-  // Hours on the axis; below it a bar of alternating shades, one per calendar day, with "dd de mes" in the middle.
+  // Hours on the axis; below it a bar of alternating shades, one per operational day (08:00 to 07:59), with the date it starts in the middle.
   svg.append('g').attr('transform', `translate(0,${H - 38})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l) / 80))).tickFormat((d) => wx.fromMs(+d).slice(11, 16)));
   const dayBar = svg.append('g');
-  for (let t = Math.floor(d0 / 86400e3) * 86400e3; t < d1; t += 86400e3) {
+  for (let t = wx.obsStart(d0); t < d1; t += 86400e3) {
     const xa = x(Math.max(t, d0)), xb = x(Math.min(t + 86400e3, d1)), dt = new Date(t);
     dayBar.append('rect').attr('x', xa).attr('width', Math.max(0, xb - xa)).attr('y', H - 17).attr('height', 16)
       .style('fill', Math.round(t / 86400e3) % 2 ? '#b9d3ee' : '#e1e4e8');
