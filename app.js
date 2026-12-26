@@ -299,8 +299,8 @@ dash.calc('grows', {
 
 dash.calc('gprecip', {
   inputs: ['readings', 'ranges'],
-  title: 'Lluvia por día de observación',
-  description: 'Lluvia de cada estación en el rango elegido en Gráficos, sumada por día de observación (08:00 a 07:59, con la fecha en que empieza), con la parte que probablemente es nieve derretida aparte.',
+  title: 'Lluvia por día operacional',
+  description: 'Lluvia de cada estación en el rango elegido en Gráficos, sumada por día operacional (08:00 a 07:59, con la fecha en que empieza), con la parte que probablemente es nieve derretida aparte.',
   fn: (readings, ranges) => {
     const r = ranges.find((x) => x.page === 'g');
     if (!r || !r.from) return [];
@@ -322,7 +322,7 @@ const wxRoseLen = (rlen) => (rlen === 'obs' ? 24 : +rlen > 0 ? +rlen : 0) * 3600
 dash.calc('rwindow', {
   inputs: ['ranges'],
   title: 'Ventana de las rosas de vientos',
-  description: 'El período que cubren las rosas de vientos dentro del rango elegido en Gráficos: todo el rango, o una ventana de 6, 12, 24 o 72 horas o un día de observación (08:00 a 07:59) que se mueve con las flechas. Sin moverla, es la última ventana del rango.',
+  description: 'El período que cubren las rosas de vientos dentro del rango elegido en Gráficos: todo el rango, o una ventana de 6, 12, 24 o 72 horas o un día operacional (08:00 a 07:59) que se mueve con las flechas. Sin moverla, es la última ventana del rango.',
   fn: (ranges) => {
     const r = ranges.find((x) => x.page === 'g');
     if (!r || !r.from) return [];
@@ -745,7 +745,7 @@ dash.draw('pbars', (el) => {
   const mx = Math.max(1, ...rows.flatMap((r) => [r.lm, r.an]));
   const MELT = { lm: '#9cc0e3', an: '#f2c08e' };
   const y = d3.scaleLinear().domain([0, mx * 1.15]).nice(4).range([H - 24, 22]);
-  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Lluvia por día de observación, mm');
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Lluvia por día operacional, mm');
   const ya = svg.append('g').call(d3.axisLeft(y).ticks(4));
   let wl = 0; ya.selectAll('text').each(function () { wl = Math.max(wl, this.getComputedTextLength()); });
   const ml = wl + 12, mr = 10;
@@ -764,7 +764,7 @@ dash.draw('pbars', (el) => {
       .attr('x', (r) => x(r.day) + xi(st.id)).attr('width', xi.bandwidth()).attr('y', (r) => y(r[st.id] - r[st.id + '_melt'])).attr('height', (r) => y(0) - y(r[st.id] - r[st.id + '_melt'])).style('fill', st.color)
       .on('pointerenter pointermove', (ev, r) => {
         tip.replaceChildren();
-        [`Día de obs. del ${wx.fmt(r.day + ' 08:00', 'date')}`, ...wx.STATIONS.map((s) => `${s.name}: ${wx.fmt(r[s.id], '1')} mm` + (r[s.id + '_melt'] ? `, ${wx.fmt(r[s.id + '_melt'], '1')} posible nieve derretida` : ''))].forEach((s) => { const d = document.createElement('div'); d.textContent = s; tip.append(d); });
+        [`Día operacional del ${wx.fmt(r.day + ' 08:00', 'date')}`, ...wx.STATIONS.map((s) => `${s.name}: ${wx.fmt(r[s.id], '1')} mm` + (r[s.id + '_melt'] ? `, ${wx.fmt(r[s.id + '_melt'], '1')} posible nieve derretida` : ''))].forEach((s) => { const d = document.createElement('div'); d.textContent = s; tip.append(d); });
         tip.hidden = false; wxPlace(el, tip, ev);
       })
       .on('pointerleave', () => { tip.hidden = true; });
