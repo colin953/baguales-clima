@@ -783,7 +783,11 @@ dash.draw('table-body', (tb) => {
   const NAME = { lm: 'La Mesada', an: 'Antena' };
   const cols = [['time_local', 'text'], ['station', 'st'], ['temp_c', '1'], ['dew_point_c', '1'], ['rh_pct', '0'], ['wind_avg_kmh', '1'], ['wind_gust_kmh', '1'], ['dir_compass', 'text'], ['precip_mm', 'rain'], ['melt_mm', 'melt'], ['solar_wm2', '0'], ['pressure_hpa', '1'], ['note', 'note']];
   const frag = document.createDocumentFragment();
+  let day = null;
   s.data.slice().reverse().slice(0, wx.tableLimit).forEach((r) => {
+    // Standard station data: a date row at each calendar day (midnight to midnight).
+    const d = String(r.time_local).slice(0, 10);
+    if (d !== day) { day = d; const hr = document.createElement('tr'); hr.className = 'bx-day'; const td0 = document.createElement('td'); td0.colSpan = cols.length; td0.textContent = wx.fmt(d + ' 00:00', 'date'); hr.append(td0); frag.append(hr); }
     const tr = document.createElement('tr');
     cols.forEach(([k, f]) => {
       const td = document.createElement('td');
