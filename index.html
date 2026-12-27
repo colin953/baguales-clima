@@ -148,19 +148,20 @@ body { padding: 0 16px 40px; }
   <section id="bloques" class="bx-page">
     <div class="bx-card bx-filter" id="filtro-b">
       <div class="bx-controls">
-        <div class="bx-presets" role="group" aria-label="Rango de tiempo">
-          <button type="button" class="bx-btn" data-page="b" data-preset="obscur">Día operacional actual</button>
-          <button type="button" class="bx-btn" data-page="b" data-preset="obsprev">Día operacional anterior</button>
-          <button type="button" class="bx-btn" data-page="b" data-preset="24h">24 horas</button>
-          <button type="button" class="bx-btn" data-page="b" data-preset="72h">72 horas</button>
-          <button type="button" class="bx-btn" data-page="b" data-preset="7d">7 días</button>
-          <button type="button" class="bx-btn" data-page="b" data-preset="season">Temporada</button>
+        <div class="bx-presets" role="group" aria-label="Días operacionales">
+          <button type="button" class="bx-btn" data-page="b" data-preset="day0">Día operacional</button>
+          <button type="button" class="bx-btn" data-page="b" data-preset="day2">2 días operacionales</button>
+          <button type="button" class="bx-btn" data-page="b" data-preset="h72">72 horas</button>
         </div>
-        <label class="bx-field">Inicio<input type="datetime-local" class="bx-input" data-draw="range-input" data-page="b" data-end="from" aria-label="Inicio del rango"></label>
-        <label class="bx-field">Fin<input type="datetime-local" class="bx-input" data-draw="range-input" data-page="b" data-end="to" aria-label="Fin del rango"></label>
-        <button type="button" class="bx-btn bx-apply" data-page="b">Aplicar fechas</button>
+        <label class="bx-field">Desde<input type="date" class="bx-input" data-draw="range-input" data-page="b" data-end="from" aria-label="Primer día del rango, desde las 00:00"></label>
+        <label class="bx-field">Hasta<input type="date" class="bx-input" data-draw="range-input" data-page="b" data-end="to" aria-label="Último día del rango, hasta las 23:59"></label>
       </div>
-      <p class="bx-muted bx-note-line">Mostrando <span data-draw="val" data-fmt="time" data-source="ranges" data-field="from" data-where="page=b">—</span> a <span data-draw="val" data-fmt="time" data-source="ranges" data-field="to" data-where="page=b">—</span>. El rango se aplica a las tres páginas.</p>
+      <div class="bx-rose-nav">
+        <button type="button" class="bx-arrow" data-dstep="-1" aria-label="Período anterior">◀</button>
+        <div class="bx-rose-when"><b data-draw="val" data-fmt="time" data-source="ranges" data-field="from" data-where="page=b">—</b> a <b data-draw="val" data-fmt="time" data-source="ranges" data-field="to" data-where="page=b">—</b></div>
+        <button type="button" class="bx-arrow" data-dstep="1" aria-label="Período siguiente">▶</button>
+      </div>
+      <p class="bx-muted bx-note-line">El día operacional va de 08:00 a 07:59. El período se aplica a las tres páginas; las flechas lo mueven hacia atrás o adelante.</p>
     </div>
     <div class="bx-stations">
       <div class="bx-station-panel" id="bloques-lm">
@@ -254,40 +255,26 @@ body { padding: 0 16px 40px; }
   <section id="graficos" class="bx-page" hidden>
     <div class="bx-card bx-filter" id="filtro-g">
       <div class="bx-controls">
-        <div class="bx-presets" role="group" aria-label="Rango de tiempo">
-          <button type="button" class="bx-btn" data-page="g" data-preset="obscur">Día operacional actual</button>
-          <button type="button" class="bx-btn" data-page="g" data-preset="obsprev">Día operacional anterior</button>
-          <button type="button" class="bx-btn" data-page="g" data-preset="24h">24 horas</button>
-          <button type="button" class="bx-btn" data-page="g" data-preset="72h">72 horas</button>
-          <button type="button" class="bx-btn" data-page="g" data-preset="7d">7 días</button>
-          <button type="button" class="bx-btn" data-page="g" data-preset="season">Temporada</button>
+        <div class="bx-presets" role="group" aria-label="Días operacionales">
+          <button type="button" class="bx-btn" data-page="g" data-preset="day0">Día operacional</button>
+          <button type="button" class="bx-btn" data-page="g" data-preset="day2">2 días operacionales</button>
+          <button type="button" class="bx-btn" data-page="g" data-preset="h72">72 horas</button>
         </div>
-        <label class="bx-field">Inicio<input type="datetime-local" class="bx-input" data-draw="range-input" data-page="g" data-end="from" aria-label="Inicio del rango"></label>
-        <label class="bx-field">Fin<input type="datetime-local" class="bx-input" data-draw="range-input" data-page="g" data-end="to" aria-label="Fin del rango"></label>
-        <button type="button" class="bx-btn bx-apply" data-page="g">Aplicar fechas</button>
+        <label class="bx-field">Desde<input type="date" class="bx-input" data-draw="range-input" data-page="g" data-end="from" aria-label="Primer día del rango, desde las 00:00"></label>
+        <label class="bx-field">Hasta<input type="date" class="bx-input" data-draw="range-input" data-page="g" data-end="to" aria-label="Último día del rango, hasta las 23:59"></label>
       </div>
-      <p class="bx-muted bx-note-line">Mostrando <span data-draw="val" data-fmt="time" data-source="ranges" data-field="from" data-where="page=g">—</span> a <span data-draw="val" data-fmt="time" data-source="ranges" data-field="to" data-where="page=g">—</span>. El rango se aplica a las tres páginas.</p>
+      <div class="bx-rose-nav">
+        <button type="button" class="bx-arrow" data-dstep="-1" aria-label="Período anterior">◀</button>
+        <div class="bx-rose-when"><b data-draw="val" data-fmt="time" data-source="ranges" data-field="from" data-where="page=g">—</b> a <b data-draw="val" data-fmt="time" data-source="ranges" data-field="to" data-where="page=g">—</b></div>
+        <button type="button" class="bx-arrow" data-dstep="1" aria-label="Período siguiente">▶</button>
+      </div>
+      <p class="bx-muted bx-note-line">El día operacional va de 08:00 a 07:59. El período se aplica a las tres páginas; las flechas lo mueven hacia atrás o adelante.</p>
     </div>
     <div class="bx-roses">
       <div class="bx-card" id="rosa-lm">
         <h3 class="bx-h3"><i class="bx-dot bx-dot-lm"></i>Rosa de vientos, La Mesada</h3>
         <div class="bx-muted">Calma <span data-draw="val" data-fmt="0" data-source="rose_stats" data-field="calm_pct" data-where="station=lm">—</span> %</div>
         <div class="bx-rose" data-draw="rose" data-st="lm" data-source="roses"></div>
-      </div>
-      <div class="bx-card" id="rosa-ventana">
-        <div class="bx-presets" role="group" aria-label="Período de las rosas de vientos">
-          <button type="button" class="bx-btn" data-rlen="all">Todo el rango</button>
-          <button type="button" class="bx-btn" data-rlen="obs">Día operacional</button>
-          <button type="button" class="bx-btn" data-rlen="72">72 horas</button>
-          <button type="button" class="bx-btn" data-rlen="24">24 horas</button>
-          <button type="button" class="bx-btn" data-rlen="12">12 horas</button>
-          <button type="button" class="bx-btn" data-rlen="6">6 horas</button>
-        </div>
-        <div class="bx-rose-nav">
-          <button type="button" class="bx-arrow" data-rstep="-1" aria-label="Período anterior de las rosas">◀</button>
-          <div class="bx-rose-when">Rosas: <b data-draw="val" data-fmt="time" data-source="rwindow" data-field="from" data-row="0">—</b> a <b data-draw="val" data-fmt="time" data-source="rwindow" data-field="to" data-row="0">—</b></div>
-          <button type="button" class="bx-arrow" data-rstep="1" aria-label="Período siguiente de las rosas">▶</button>
-        </div>
       </div>
       <div class="bx-card" id="rosa-an">
         <h3 class="bx-h3"><i class="bx-dot bx-dot-an"></i>Rosa de vientos, Antena</h3>
@@ -299,15 +286,11 @@ body { padding: 0 16px 40px; }
       <span><i class="bx-sw" data-i="0"></i>1–25 km/h</span><span><i class="bx-sw" data-i="1"></i>26–40 km/h</span><span><i class="bx-sw" data-i="2"></i>41–60 km/h</span><span><i class="bx-sw" data-i="3"></i>60+ km/h</span>
       <span>Las dos rosas usan la misma escala.</span>
     </div>
-    <div class="bx-card bx-slider-card" id="ventana">
-      <div class="bx-muted">Los gráficos de líneas muestran 12 horas: <b data-draw="val" data-fmt="time" data-source="gwindow" data-field="from" data-row="0">—</b> a <b data-draw="val" data-fmt="time" data-source="gwindow" data-field="to" data-row="0">—</b>. Deslice para recorrer el rango.</div>
-      <input type="range" class="bx-slider" data-draw="win-slider" min="0" max="0" step="1" value="0" aria-label="Mover la ventana de 12 horas dentro del rango">
-    </div>
     <div class="bx-charts">
       <div class="bx-card" id="g-temp"><h3 class="bx-h3">Temperatura (°C)</h3><div class="bx-chart" data-draw="chart" data-chart="temp" data-source="grows"></div></div>
       <div class="bx-card" id="g-viento-lm"><h3 class="bx-h3"><i class="bx-dot bx-dot-lm"></i>Viento, La Mesada (km/h)</h3><div class="bx-muted">Las flechas apuntan hacia donde sopla el viento; los puntos rojos son ráfagas.</div><div class="bx-chart" data-draw="chart" data-chart="wind" data-st="lm" data-source="grows"></div></div>
       <div class="bx-card" id="g-viento-an"><h3 class="bx-h3"><i class="bx-dot bx-dot-an"></i>Viento, Antena (km/h)</h3><div class="bx-muted">Las flechas apuntan hacia donde sopla el viento; los puntos rojos son ráfagas.</div><div class="bx-chart" data-draw="chart" data-chart="wind" data-st="an" data-source="grows"></div></div>
-      <div class="bx-card" id="g-precip"><h3 class="bx-h3">Lluvia por día operacional (mm)</h3><div class="bx-muted">Todo el rango de esta página; cada día va de 08:00 a 07:59.</div><div class="bx-chart" data-draw="pbars" data-source="gprecip"></div></div>
+      <div class="bx-card" id="g-precip"><h3 class="bx-h3">Lluvia por día operacional (mm)</h3><div class="bx-muted">El período elegido; cada día va de 08:00 a 07:59.</div><div class="bx-chart" data-draw="pbars" data-source="gprecip"></div></div>
       <div class="bx-card" id="g-hr"><h3 class="bx-h3">Humedad relativa (%)</h3><div class="bx-chart" data-draw="chart" data-chart="rh" data-source="grows"></div></div>
       <div class="bx-card" id="g-solar"><h3 class="bx-h3">Radiación solar (W/m²)</h3><div class="bx-chart" data-draw="chart" data-chart="solar" data-source="grows"></div></div>
       <div class="bx-card" id="g-presion"><h3 class="bx-h3">Presión (mb)</h3><div class="bx-chart" data-draw="chart" data-chart="pressure" data-source="grows"></div></div>
@@ -317,21 +300,22 @@ body { padding: 0 16px 40px; }
   <section id="datos" class="bx-page" hidden>
     <div class="bx-card bx-filter" id="filtro-d">
       <div class="bx-controls">
-        <div class="bx-presets" role="group" aria-label="Rango de tiempo">
-          <button type="button" class="bx-btn" data-page="d" data-preset="obscur">Día operacional actual</button>
-          <button type="button" class="bx-btn" data-page="d" data-preset="obsprev">Día operacional anterior</button>
-          <button type="button" class="bx-btn" data-page="d" data-preset="24h">24 horas</button>
-          <button type="button" class="bx-btn" data-page="d" data-preset="72h">72 horas</button>
-          <button type="button" class="bx-btn" data-page="d" data-preset="7d">7 días</button>
-          <button type="button" class="bx-btn" data-page="d" data-preset="season">Temporada</button>
+        <div class="bx-presets" role="group" aria-label="Días operacionales">
+          <button type="button" class="bx-btn" data-page="d" data-preset="day0">Día operacional</button>
+          <button type="button" class="bx-btn" data-page="d" data-preset="day2">2 días operacionales</button>
+          <button type="button" class="bx-btn" data-page="d" data-preset="h72">72 horas</button>
         </div>
-        <label class="bx-field">Inicio<input type="datetime-local" class="bx-input" data-draw="range-input" data-page="d" data-end="from" aria-label="Inicio del rango"></label>
-        <label class="bx-field">Fin<input type="datetime-local" class="bx-input" data-draw="range-input" data-page="d" data-end="to" aria-label="Fin del rango"></label>
-        <button type="button" class="bx-btn bx-apply" data-page="d">Aplicar fechas</button>
+        <label class="bx-field">Desde<input type="date" class="bx-input" data-draw="range-input" data-page="d" data-end="from" aria-label="Primer día del rango, desde las 00:00"></label>
+        <label class="bx-field">Hasta<input type="date" class="bx-input" data-draw="range-input" data-page="d" data-end="to" aria-label="Último día del rango, hasta las 23:59"></label>
         <label class="bx-field">Estación<select class="bx-input bx-station" aria-label="Estación"><option value="both">Ambas</option><option value="lm">La Mesada</option><option value="an">Antena</option></select></label>
         <button type="button" class="bx-btn bx-csv">Descargar CSV</button>
       </div>
-      <p class="bx-muted bx-note-line">Mostrando <span data-draw="val" data-fmt="time" data-source="ranges" data-field="from" data-where="page=d">—</span> a <span data-draw="val" data-fmt="time" data-source="ranges" data-field="to" data-where="page=d">—</span>. El rango se aplica a las tres páginas.</p>
+      <div class="bx-rose-nav">
+        <button type="button" class="bx-arrow" data-dstep="-1" aria-label="Período anterior">◀</button>
+        <div class="bx-rose-when"><b data-draw="val" data-fmt="time" data-source="ranges" data-field="from" data-where="page=d">—</b> a <b data-draw="val" data-fmt="time" data-source="ranges" data-field="to" data-where="page=d">—</b></div>
+        <button type="button" class="bx-arrow" data-dstep="1" aria-label="Período siguiente">▶</button>
+      </div>
+      <p class="bx-muted bx-note-line">El día operacional va de 08:00 a 07:59. El período se aplica a las tres páginas; las flechas lo mueven hacia atrás o adelante.</p>
     </div>
     <div class="bx-scroll" id="tabla">
       <table class="bx-table" data-source="dsel" data-row-key="time_local">
@@ -350,10 +334,11 @@ body { padding: 0 16px 40px; }
     <ul>
       <li>Ambas estaciones son Davis Vantage Pro2 inalámbricas que transmiten a una WeatherLink Live: La Mesada es el transmisor 3 y Antena el transmisor 1. Las lecturas están en la planilla "Baguales Weather Station Data", una pestaña por estación, en registros cada 15 minutos descargados del historial de WeatherLink (agosto 2024 a octubre 2026).</li>
       <li>La presión viene del barómetro de la WeatherLink Live, así que es la misma para ambas estaciones. Está reducida al nivel del mar.</li>
-      <li>El día operacional va de 08:00 a 07:59. Los rangos rápidos cuentan hacia atrás desde la última lectura de cualquiera de las dos estaciones, así que siguen mostrando datos mientras las estaciones están fuera de línea. "Temporada" empieza el 1 de mayo del año de la última lectura.</li>
+      <li>El día operacional va de 08:00 a 07:59. "Día operacional" y "2 días operacionales" muestran días operacionales completos; "72 horas" muestra las últimas 72 horas. Cuentan hacia atrás desde la última lectura de cualquiera de las dos estaciones, así que siguen mostrando datos mientras las estaciones están fuera de línea; las flechas mueven el período hacia atrás o adelante. Las fechas "Desde" y "Hasta" eligen días completos de 00:00 a 23:59. Los bloques, los gráficos y las rosas de vientos muestran el período elegido.</li>
+      <li>La tabla de datos y la descarga CSV usan días calendario completos, de 00:00 a 23:59, como los datos estándar de una estación meteorológica: muestran cada día que toca el período elegido, empezando a medianoche y con la hora más temprana arriba.</li>
       <li>Los valores imposibles quedan en blanco (por ejemplo una ráfaga de 372 km/h en Antena el 15 ago 2025, o radiación solar sobre 1.400 W/m²). Cuando el viento y la ráfaga marcan 0 durante una hora o más con temperatura bajo 1 °C y humedad de 90 % o más, se marca como posible anemómetro congelado y no se cuenta como calma.</li>
       <li>El pluviómetro Davis no es calefaccionado: la nieve se registra con atraso, cuando se derrite. Todo lo que registra se muestra como lluvia, salvo cuando la humedad está bajo 80 % o la temperatura en −2 °C o menos: eso se marca en tono claro como posible nieve derretida en el embudo.</li>
-      <li>Los controles de rango están en cada página, pero el rango es uno solo: lo que se elige en Bloques, Gráficos o Datos se aplica a las tres páginas y a ambas estaciones.</li>
+      <li>Los controles del período están en cada página, pero el período es uno solo: lo que se elige en Bloques, Gráficos o Datos se aplica a las tres páginas y a ambas estaciones.</li>
     </ul>
   </details>
 </div>

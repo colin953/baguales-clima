@@ -4,7 +4,7 @@ const BX_CONFIG = {
 };
 (() => {
   const loaders = {}, calcs = {}, draws = {}, onDatas = [], cache = {};
-  let raw = null, params = { rpreset: 'obscur', dst: 'both' };
+  let raw = null, params = { rpreset: 'day0', dst: 'both' };
   const status = (id) => {
     if (id === 'lm' || id === 'an') return raw ? 'ok' : 'loading';
     const c = calcs[id];
@@ -40,7 +40,7 @@ const BX_CONFIG = {
     onData: (f) => { onDatas.push(f); },
     params: () => ({ ...params }),
     setParams: (p) => { Object.entries(p).forEach(([k, v]) => { if (v == null) delete params[k]; else params[k] = v; }); clearCalcs(); schedule(); },
-    resetParams: () => { params = { rpreset: 'obscur', dst: 'both' }; clearCalcs(); schedule(); },
+    resetParams: () => { params = { rpreset: 'day0', dst: 'both' }; clearCalcs(); schedule(); },
     setLink: (id) => { try { history.replaceState(null, '', '#' + id); } catch (e) { /* ignore */ } schedule(); },
     refresh: () => {},
     colors: ['#2a6fb0', '#d9730d'],
@@ -92,20 +92,29 @@ window.wx = (() => {
   const toMs = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : NaN; };
   const fromMs = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
   const obsStart = (ms) => Math.floor((ms - OBS_H * 3600e3) / 86400e3) * 86400e3 + OBS_H * 3600e3;
-  const HOURS = { '24h': 24, '72h': 72, '7d': 168 };
-  // Quick ranges count back from the latest reading, so they still show data while the stations are offline.
-  const range = (preset, from, to, first, last) => {
+  // Chosen period: the operational day (08:00 to 07:59), the last 2 operational days or the last 72 hours,
+  // stepped back with the arrows (off), or custom dates from 00:00 of the first day to 23:59 of the last.
+  // They count back from the latest reading, so they still show data while the stations are offline.
+  const range = (preset, dfrom, dto, first, last, off) => {
     const anchor = last || first;
-    if (!anchor) return { from: '', to: '' };
-    if (preset === 'custom' && from && to) return from <= to ? { from, to } : { from: to, to: from };
-    const a = toMs(anchor);
-    if (preset === 'obscur') return { from: fromMs(obsStart(a)), to: anchor };
-    if (preset === 'obsprev') { const s = obsStart(a); return { from: fromMs(s - 86400e3), to: fromMs(s - 60e3) }; }
-    if (preset === 'season') {
-      const y = anchor.slice(0, 4), s = `${y}-05-01 00:00`;
-      return { from: first && first > s ? first : s, to: anchor };
+    if (!anchor) return { preset: 'day0', from: '', to: '', chart_to: '', prev: false, next: false };
+    const D = 86400e3, k = Math.max(0, +off || 0), nowMs = toMs(anchor), cur = obsStart(nowMs);
+    const firstMs = first ? toMs(first) : nowMs, f0 = obsStart(firstMs);
+    preset = ['day0', 'day2', 'h72', 'custom'].includes(preset) ? preset : 'day0';
+    if (preset === 'custom' && dfrom && dto) {
+      const [d1, d2] = dfrom <= dto ? [dfrom, dto] : [dto, dfrom];
+      const a = toMs(d1.slice(0, 10) + ' 00:00'), b = toMs(d2.slice(0, 10) + ' 00:00') + D - 60e3;
+      return { preset, from: fromMs(a), to: fromMs(Math.min(b, nowMs)), chart_to: fromMs(b), prev: false, next: false };
     }
-    return { from: fromMs(a - (HOURS[preset] || 24) * 3600e3), to: anchor };
+    if (preset === 'custom') preset = 'day0';
+    if (preset === 'h72') {
+      const H = 72 * 3600e3, b = Math.max(firstMs + H, nowMs - k * H), a = b - H;
+      return { preset, from: fromMs(a), to: fromMs(b), chart_to: fromMs(b), prev: a > firstMs, next: b < nowMs };
+    }
+    const n = preset === 'day2' ? 2 : 1;
+    const lastDay = Math.min(cur, Math.max(f0 + (n - 1) * D, cur - k * n * D));
+    const a = lastDay - (n - 1) * D, b = lastDay + D - 60e3;
+    return { preset, from: fromMs(a), to: fromMs(Math.min(b, nowMs)), chart_to: fromMs(b), prev: a > f0, next: lastDay < cur };
   };
   const sector = (deg) => (deg == null || deg === '' || isNaN(deg)) ? null : Math.round(((+deg % 360) + 360) % 360 / 22.5) % 16;
   const compass = (deg) => { const i = sector(deg); return i == null ? '' : PTS[i]; };
@@ -219,8 +228,8 @@ dash.calc('ranges', {
     const p = dash.params();
     const all = latest.find((r) => r.station === 'all') || {};
     // One range for all three pages; each page has its own copy of the controls.
-    const r = wx.range(p.rpreset || 'obscur', p.rfrom, p.rto, all.first_local, all.time_local);
-    return ['b', 'g', 'd'].map((k) => ({ page: k, preset: p.rpreset || 'obscur', ...r }));
+    const r = wx.range(p.rpreset || 'day0', p.rfrom, p.rto, all.first_local, all.time_local, p.roff);
+    return ['b', 'g', 'd'].map((k) => ({ page: k, ...r }));
   },
 });
 
@@ -277,23 +286,19 @@ dash.calc('bstats', {
 
 dash.calc('gwindow', {
   inputs: ['ranges'],
-  title: 'Ventana de 12 horas de los gráficos',
-  description: 'Las 12 horas que muestran los gráficos, fijadas por el deslizador dentro del rango elegido en Gráficos. Termina en la lectura más reciente del rango salvo que se mueva el deslizador.',
+  title: 'Período de los gráficos',
+  description: 'Los gráficos muestran todo el período elegido: días operacionales completos, las últimas 72 horas o las fechas elegidas.',
   fn: (ranges) => {
     const r = ranges.find((x) => x.page === 'g');
     if (!r || !r.from) return [];
-    const W = 12 * 3600e3, a = wx.toMs(r.from), b = wx.toMs(r.to);
-    let end = wx.toMs(dash.params().gwin || '');
-    if (isNaN(end) || end > b) end = b;
-    if (end < a + W) end = Math.min(b, a + W);
-    return [{ from: wx.fromMs(Math.max(a, end - W)), to: wx.fromMs(end) }];
+    return [{ from: r.from, to: r.chart_to || r.to }];
   },
 });
 
 dash.calc('grows', {
   inputs: ['readings', 'gwindow'],
   title: 'Lecturas en la ventana de los gráficos',
-  description: 'Las lecturas de ambas estaciones dentro de la ventana de 12 horas de los gráficos.',
+  description: 'Las lecturas de ambas estaciones dentro del período elegido.',
   fn: (readings, gwindow) => { const w = gwindow[0]; return w ? wxIn(readings, w) : []; },
 });
 
@@ -321,20 +326,12 @@ const wxRoseLen = (rlen) => (rlen === 'obs' ? 24 : +rlen > 0 ? +rlen : 0) * 3600
 
 dash.calc('rwindow', {
   inputs: ['ranges'],
-  title: 'Ventana de las rosas de vientos',
-  description: 'El período que cubren las rosas de vientos dentro del rango elegido en Gráficos: todo el rango, o una ventana de 6, 12, 24 o 72 horas o un día operacional (08:00 a 07:59) que se mueve con las flechas. Sin moverla, es la última ventana del rango.',
+  title: 'Período de las rosas de vientos',
+  description: 'Las rosas de vientos cubren el mismo período elegido que el resto de la página.',
   fn: (ranges) => {
     const r = ranges.find((x) => x.page === 'g');
     if (!r || !r.from) return [];
-    const p = dash.params(), rlen = p.rlen || 'all', a = wx.toMs(r.from), b = wx.toMs(r.to);
-    const L = wxRoseLen(rlen);
-    if (!L) return [{ rlen: 'all', from: r.from, to: r.to, start: r.from, prev: false, next: false }];
-    const s0 = rlen === 'obs' ? wx.obsStart(b) : b - L + 60e3;
-    const kmax = Math.max(0, Math.ceil((s0 + L - a) / L) - 1), sMin = s0 - kmax * L;
-    let s = wx.toMs(p.rwin || '');
-    if (isNaN(s)) s = s0;
-    s = Math.min(s0, Math.max(sMin, s0 - Math.round((s0 - s) / L) * L));
-    return [{ rlen, from: wx.fromMs(Math.max(a, s)), to: wx.fromMs(Math.min(b, s + L - 60e3)), start: wx.fromMs(s), prev: s > sMin, next: s < s0 }];
+    return [{ from: r.from, to: r.to }];
   },
 });
 
@@ -360,12 +357,14 @@ dash.calc('rose_stats', {
 dash.calc('dsel', {
   inputs: ['readings', 'ranges'],
   title: 'Lecturas de la tabla',
-  description: 'Lecturas en el rango elegido en Datos, de la estación elegida.',
+  description: 'Lecturas de la estación elegida en días calendario completos (00:00 a 23:59), cada día que toca el período elegido, la hora más temprana primero.',
   fn: (readings, ranges) => {
     const r = ranges.find((x) => x.page === 'd');
     if (!r || !r.from) return [];
     const st = dash.params().dst || 'both';
-    return wxIn(readings, r).filter((x) => st === 'both' || x.station === st);
+    const days = { from: r.from.slice(0, 10) + ' 00:00', to: r.to.slice(0, 10) + ' 23:59' };
+    return wxIn(readings, days).filter((x) => st === 'both' || x.station === st)
+      .sort((a, b) => (a.time_local < b.time_local ? -1 : a.time_local > b.time_local ? 1 : a.station < b.station ? -1 : 1));
   },
 });
 // Drawings. Each fills only its own element.
@@ -401,11 +400,12 @@ dash.draw('range-input', (el) => {
   const rs = dash.data('ranges'), lt = dash.data('latest');
   const k = el.dataset.page;
   const all = lt.status === 'ok' ? lt.data.find((r) => r.station === 'all') : null;
-  // Leave the box alone while someone is typing in it; the dates apply with the Aplicar button or Enter.
   if (document.activeElement === el) return;
-  if (all && all.first_local) { el.min = all.first_local.replace(' ', 'T'); el.max = (all.time_local || all.first_local).replace(' ', 'T'); }
+  if (all && all.first_local) { el.min = all.first_local.slice(0, 10); el.max = (all.time_local || all.first_local).slice(0, 10); }
   const r = rs.status === 'ok' ? rs.data.find((x) => x.page === k) : null;
-  if (r && r[el.dataset.end]) el.value = r[el.dataset.end].replace(' ', 'T');
+  const p = dash.params();
+  const v = r && r.preset === 'custom' ? (el.dataset.end === 'from' ? p.rfrom : p.rto) : (r && r[el.dataset.end] ? r[el.dataset.end].slice(0, 10) : '');
+  el.value = v || '';
 });
 
 // Temperature: latest, high and low as vertical bars from 0 °C.
@@ -638,7 +638,7 @@ dash.draw('chart', (el) => {
   const all = series.flatMap((s) => s.pts.map((p) => p.v));
   // Per-station graphs share one scale, so the two stations compare at a glance.
   const scaleVals = one ? rows.flatMap((r) => cfg.series.map((s) => r[s.key])).filter((v) => v != null) : all;
-  if (!all.length || !w) { wxEmpty(el, 'Sin lecturas en esta ventana', 200); return; }
+  if (!all.length || !w) { wxEmpty(el, 'Sin lecturas en este período', 200); return; }
   const W = Math.max(el.clientWidth || 320, 240), H = 224;
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', cfg.label);
   let yd = cfg.yDomain || d3.extent(scaleVals);
@@ -668,20 +668,15 @@ dash.draw('chart', (el) => {
     if (xb - xa >= 54) dayBar.append('text').attr('x', (xa + xb) / 2).attr('y', H - 5).attr('text-anchor', 'middle').attr('class', 'bx-tiny')
       .text(`${String(dt.getUTCDate()).padStart(2, '0')} de ${wx.MONTHS[dt.getUTCMonth()]}`);
   }
-  // Arrows at each end of the strip move the 12-hour window by 6 hours, like the slider.
+  // Arrows at each end of the strip move the chosen period back or forward.
   const rg = (dash.data('ranges').data || []).find((r) => r.page === 'g');
   if (rg && rg.from) {
-    const WIN = 12 * 3600e3, STEP = 6 * 3600e3, ra = wx.toMs(rg.from), rb = wx.toMs(rg.to), end = wx.toMs(w.to);
-    const move = (dir) => {
-      const ne = Math.max(ra + WIN, Math.min(rb, end + dir * STEP));
-      dash.setParams({ gwin: ne >= rb ? null : wx.fromMs(ne) });
-    };
-    [[-1, m.l, '◀', end - WIN > ra], [1, W - m.r - 20, '▶', end < rb]].forEach(([dir, ax, sym, can]) => {
+    [[-1, m.l, '◀', rg.prev], [1, W - m.r - 20, '▶', rg.next]].forEach(([dir, ax, sym, can]) => {
       const g = dayBar.append('g').style('cursor', can ? 'pointer' : 'default').style('opacity', can ? 1 : 0.3)
-        .attr('role', 'button').attr('aria-label', dir < 0 ? 'Ventana 6 horas antes' : 'Ventana 6 horas después');
+        .attr('role', 'button').attr('aria-label', dir < 0 ? 'Período anterior' : 'Período siguiente');
       g.append('rect').attr('x', ax).attr('y', H - 17).attr('width', 20).attr('height', 16).attr('rx', 3).style('fill', '#2f74c0');
       g.append('text').attr('x', ax + 10).attr('y', H - 5).attr('text-anchor', 'middle').style('fill', '#fff').style('font-size', '10px').text(sym);
-      if (can) g.on('click', () => move(dir));
+      if (can) g.on('click', () => dash.setParams({ roff: Math.max(0, (+dash.params().roff || 0) - dir) || null }));
     });
   }
   if (cfg.zero != null && y.domain()[0] < cfg.zero && y.domain()[1] > cfg.zero) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', '#9aa1a9').style('stroke-dasharray', '4 3');
@@ -784,7 +779,7 @@ dash.draw('table-body', (tb) => {
   const cols = [['time_local', 'text'], ['station', 'st'], ['temp_c', '1'], ['dew_point_c', '1'], ['rh_pct', '0'], ['wind_avg_kmh', '1'], ['wind_gust_kmh', '1'], ['dir_compass', 'text'], ['precip_mm', 'rain'], ['melt_mm', 'melt'], ['solar_wm2', '0'], ['pressure_hpa', '1'], ['note', 'note']];
   const frag = document.createDocumentFragment();
   let day = null;
-  s.data.slice().reverse().slice(0, wx.tableLimit).forEach((r) => {
+  s.data.slice(0, wx.tableLimit).forEach((r) => {
     // Standard station data: a date row at each calendar day (midnight to midnight).
     const d = String(r.time_local).slice(0, 10);
     if (d !== day) { day = d; const hr = document.createElement('tr'); hr.className = 'bx-day'; const td0 = document.createElement('td'); td0.colSpan = cols.length; td0.textContent = wx.fmt(d + ' 00:00', 'date'); hr.append(td0); frag.append(hr); }
@@ -817,7 +812,7 @@ bxTabs.forEach((b) => b.addEventListener('click', () => bxOpen(b.dataset.tab)));
 })();
 
 document.querySelectorAll('.bx-btn[data-preset]').forEach((b) => b.addEventListener('click', () => {
-  dash.setParams({ rpreset: b.dataset.preset, rfrom: null, rto: null, gwin: null, rwin: null });
+  dash.setParams({ rpreset: b.dataset.preset, rfrom: null, rto: null, roff: null });
 }));
 document.querySelectorAll('.bx-btn[data-rlen]').forEach((b) => b.addEventListener('click', () => {
   dash.setParams({ rlen: b.dataset.rlen === 'all' ? null : b.dataset.rlen, rwin: null });
@@ -829,14 +824,19 @@ document.querySelectorAll('.bx-arrow[data-rstep]').forEach((b) => b.addEventList
   const hours = w.rlen === 'obs' ? 24 : +w.rlen;
   dash.setParams({ rwin: wx.fromMs(wx.toMs(w.start) + (+b.dataset.rstep) * hours * 3600e3) });
 }));
-const bxApply = (k) => {
-  const get = (end) => { const el = document.querySelector(`.bx-input[data-page="${k}"][data-end="${end}"]`); return el && el.value ? el.value.replace('T', ' ') : ''; };
-  const from = get('from'), to = get('to');
-  if (!from || !to) return;
-  dash.setParams({ rpreset: 'custom', rfrom: from <= to ? from : to, rto: from <= to ? to : from, gwin: null, rwin: null });
-};
-document.querySelectorAll('.bx-apply').forEach((b) => b.addEventListener('click', () => bxApply(b.dataset.page)));
-document.querySelectorAll('.bx-input[data-end]').forEach((el) => el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); bxApply(el.dataset.page); } }));
+// Arrows move the chosen period one step back or forward.
+document.querySelectorAll('.bx-arrow[data-dstep]').forEach((b) => b.addEventListener('click', () => {
+  dash.setParams({ roff: Math.max(0, (+dash.params().roff || 0) - (+b.dataset.dstep)) || null });
+}));
+// Custom dates run midnight to midnight.
+document.querySelectorAll('.bx-input[data-end]').forEach((el) => el.addEventListener('change', () => {
+  if (!(el.value && el.validity.valid)) return;
+  const r = (dash.data('ranges').data || []).find((x) => x.page === el.dataset.page), p = dash.params();
+  if (!r || !r.from) return;
+  const cur = (end) => (r.preset === 'custom' && p[end === 'from' ? 'rfrom' : 'rto']) || r[end].slice(0, 10);
+  const from = el.dataset.end === 'from' ? el.value : cur('from'), to = el.dataset.end === 'to' ? el.value : cur('to');
+  dash.setParams({ rpreset: 'custom', rfrom: from <= to ? from : to, rto: from <= to ? to : from, roff: null });
+}));
 document.querySelectorAll('.bx-station').forEach((s) => s.addEventListener('change', () => { wx.tableLimit = 300; dash.setParams({ dst: s.value }); }));
 document.querySelectorAll('.bx-more').forEach((b) => b.addEventListener('click', () => { wx.tableLimit += 300; dash.draw('table-body'); }));
 document.querySelectorAll('.bx-sw').forEach((sw) => { sw.style.background = wx.BAND_COLORS[+sw.dataset.i] || 'transparent'; });
@@ -860,7 +860,9 @@ document.querySelectorAll('.bx-csv').forEach((b) => b.addEventListener('click', 
 
 dash.onData(() => {
   const p = dash.params();
-  document.querySelectorAll('.bx-btn[data-preset]').forEach((b) => b.classList.toggle('is-active', (p.rpreset || 'obscur') === b.dataset.preset));
+  const rgs = dash.data('ranges'), rg0 = rgs.status === 'ok' ? rgs.data[0] : null;
+  document.querySelectorAll('.bx-btn[data-preset]').forEach((b) => b.classList.toggle('is-active', (rg0 ? rg0.preset : 'day0') === b.dataset.preset));
+  document.querySelectorAll('.bx-arrow[data-dstep]').forEach((b) => { b.disabled = !rg0 || (+b.dataset.dstep < 0 ? !rg0.prev : !rg0.next); });
   document.querySelectorAll('.bx-btn[data-rlen]').forEach((b) => b.classList.toggle('is-active', (p.rlen || 'all') === b.dataset.rlen));
   const rw = dash.data('rwindow'), rwin = rw.status === 'ok' ? rw.data[0] : null;
   document.querySelectorAll('.bx-arrow[data-rstep]').forEach((b) => { b.disabled = !rwin || (+b.dataset.rstep < 0 ? !rwin.prev : !rwin.next); });
