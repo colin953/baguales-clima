@@ -85,7 +85,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     </button>
   </header>
 
-  <div class="seg" id="stations" role="group" aria-label="Estación" hidden></div>
+  <div class="seg" id="stations" role="group" aria-label="Estación" style="grid-template-columns: repeat(2, minmax(0, 1fr))" hidden></div>
   <div class="warn" id="stale" hidden></div>
   <div class="loading" id="loading">Cargando datos de la estación…</div>
 
@@ -354,7 +354,7 @@ function render() {
   const age = Math.round((nowMs - toMs(last.time_local)) / 60000);
   $('last').textContent = 'Última lectura ' + when(last.time_local);
   $('stale').hidden = age <= 45;
-  $('stale').textContent = `Sin lecturas nuevas hace ${age} minutos.`;
+  $('stale').textContent = age < 180 ? `Sin lecturas nuevas hace ${age} minutos.` : `Sin lecturas nuevas desde el ${when(last.time_local)}. La estación puede estar fuera de línea.`;
   if (CONFIG.stations) {
     const box = $('stations');
     box.hidden = false;
@@ -369,7 +369,7 @@ function render() {
     const anc = anchorMs(), a = opStart(anc), day = rowsIn(a, anc);
     const today = a === opStart(nowMs);
     $('since').textContent = `desde las ${pad(OP_HOUR)}:00`;
-    $('dayTitle').textContent = (today ? 'Hoy' : 'Último día con datos, ' + dayLabel(a)) + `, desde las ${pad(OP_HOUR)}:00`;
+    $('dayTitle').textContent = (today ? 'Hoy' : dayLabel(a)) + `, desde las ${pad(OP_HOUR)}:00`;
     const lastWith = (k) => { for (let i = S.rows.length - 1; i >= 0; i -= 1) if (S.rows[i][k] != null) return S.rows[i]; return null; };
     const t = lastWith('temp_c'), w = lastWith('wind_avg_kmh'), p = lastWith('pressure_hpa'), hu = lastWith('rh_pct');
     $('temp').innerHTML = t ? `${nf(t.temp_c)}<small>°C</small>` : '—';
