@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Baguales Clima</title>
-<meta name="description" content="Estaciones meteorológicas de Baguales: lecturas, gráficos y datos.">
-<meta name="theme-color" content="#1f4e79">
+<meta name="theme-color" content="#0f2436">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,338 +12,449 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Baguales Clima">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root { color-scheme: light; --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-anthropic-serif: Georgia, "Times New Roman", serif;
-  --color-fg: #1f2328; --color-fg-muted: #5f6b76; --color-bg: #ffffff; --color-panel: #ffffff; --color-border-line: #e1e4e8;
-  --cds-radius: 10px; --cds-pad-lg: 16px; --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-lg: 22px;
-  --cds-font-size-title: 28px; --cds-font-size-heading: 18px; --cds-font-size-body: 15px; --cds-font-size-caption: 13px; --cds-font-weight-medium: 600;
-  --cds-text-secondary: #5f6b76; --cds-chart-axis: #c9ced4; --cds-chart-grid: #eef0f2; --cds-chart-reference: #9aa1a9;
-  --cds-surface-popover: #ffffff; --cds-border: #d7dbe0; --cds-shadow-popover: 0 4px 14px rgba(0,0,0,.12); }
-html, body { background: #f6f7f8; color: #1f2328; margin: 0; }
-body { padding: 0 16px 40px; }
-.bx { max-width: 1240px; margin: 0 auto; }
-.dash-skeleton { background: linear-gradient(90deg, #eef0f2, #f6f7f8, #eef0f2); background-size: 200% 100%; animation: bxsk 1.4s infinite; border-radius: 8px; }
-@keyframes bxsk { to { background-position: -200% 0; } }
-@media (max-width: 520px) { body { padding: 0 8px 30px; } }
-
-
-.bc-bar { position: sticky; top: 0; z-index: 5; margin: 0 -16px 18px; padding: calc(env(safe-area-inset-top) + 10px) 16px 0; background: #1f4e79; color: #fff; }
-@media (max-width: 520px) { .bc-bar { margin: 0 -8px 14px; padding-left: 10px; padding-right: 10px; } }
-.bc-row { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
-.bc-row img { width: 30px; height: 30px; border-radius: 7px; }
-.bc-name { font-family: var(--font-anthropic-sans); font-weight: 600; font-size: 18px; letter-spacing: .2px; }
-.bc-menu { max-width: 1240px; margin: 6px auto 0; display: flex; gap: 2px; overflow-x: auto; }
-.bc-item { font: inherit; font-family: var(--font-anthropic-sans); font-size: 14px; color: rgba(255,255,255,.75); background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
-.bc-item.is-active { color: #fff; border-bottom-color: #fff; font-weight: 600; }
-.bc-item:disabled { cursor: default; opacity: .6; }
-.bc-item small { font-size: 11px; opacity: .85; }
-.bx-warn { color: #a15c00; }
-
-.bx { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
-.bx [hidden] { display: none !important; }
-.bx-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
-.bx-lede { margin: 0; line-height: 1.5; }
-.bx-lede b { font-weight: var(--cds-font-weight-medium); }
-.bx-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; display: flex; align-items: center; gap: 8px; }
-.bx-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 2px; display: flex; align-items: center; gap: 6px; }
-.bx-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-.bx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
-.bx-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border-line); }
-.bx-tab { font: inherit; font-size: var(--cds-font-size-body); padding: 8px 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--color-fg-muted); cursor: pointer; margin-bottom: -1px; }
-.bx-tab.is-active { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
-.bx-page { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
-.bx-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--cds-gap-md); }
-.bx-presets { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
-.bx-btn { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
-.bx-btn:hover { border-color: var(--color-fg-muted); }
-.bx-btn.is-active { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
-.bx-field { display: flex; flex-direction: column; gap: 2px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-.bx-input { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 5px 8px; }
-.bx-note-line { margin: var(--cds-gap-xs) 0 0; }
-.bx-stations { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cds-gap-lg); }
-@media (min-width: 980px) { .bx-stations { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.bx-station-panel { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
-.bx-panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); }
-.bx-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
-.bx-dot-lm { background: #2a6fb0; }
-.bx-dot-an { background: #d9730d; }
-.bx-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cds-gap-sm); }
-@media (max-width: 520px) { .bx-grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.bx-tile { padding: 12px; display: flex; flex-direction: column; }
-.bx-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: 2px; }
-.bx-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 4px; line-height: 1.35; }
-.bx-c { text-align: center; }
-.bx-dial, .bx-tbars { color: var(--color-fg); }
-.bx-grid-bottom { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--cds-gap-sm); }
-.bx-frozen { margin: 0; }
-.bx-roses { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cds-gap-md); }
-@media (min-width: 640px) { .bx-roses { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.bx-rose { position: relative; min-height: 240px; margin-top: var(--cds-gap-xs); }
-.bx-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-.bx-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.bx-sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-.bx-slider-card { display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
-.bx-slider-card b { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
-.bx-slider { width: 100%; accent-color: var(--color-fg); cursor: pointer; }
-.bx-charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cds-gap-md); }
-.bx-chart { position: relative; min-height: 200px; margin-top: var(--cds-gap-xs); }
-.bx svg { display: block; overflow: visible; }
-.bx svg text { fill: var(--cds-text-secondary); font-size: 11px; font-family: var(--font-anthropic-sans); }
-.bx svg text.bx-strong { fill: var(--color-fg); font-size: 12px; font-weight: 600; }
-.bx svg text.bx-faint { fill: #8a9099; }
-.bx svg text.bx-tiny { font-size: 10px; }
-.bx-chart .domain, .bx-chart .tick line { stroke: var(--cds-chart-axis); }
-.bx-grid line { stroke: var(--cds-chart-grid); }
-.bx-grid .domain { display: none; }
-.bx-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
-.bx-tip div + div { margin-top: 2px; }
-.bx-tip-h { font-weight: var(--cds-font-weight-medium); }
-.bx-empty { display: flex; align-items: center; justify-content: center; min-height: 120px; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); text-align: center; }
-.bx-scroll { overflow: auto; max-height: 600px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
-.bx-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
-.bx-table th { position: sticky; top: 0; background: var(--color-panel); text-align: right; font-weight: var(--cds-font-weight-medium); padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-.bx-table td { text-align: right; padding: 4px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-.bx-table .bx-l { text-align: left; }
-.bx-table tr.bx-day td { text-align: left; font-weight: var(--cds-font-weight-medium); background: #eef1f4; }
-.bx-table td.bx-note { white-space: normal; min-width: 200px; color: var(--color-fg-muted); }
-.bx-more { align-self: flex-start; }
-.bx details summary, .bx-rose-nav { display: flex; align-items: center; gap: 8px; margin-top: var(--cds-gap-sm); background: #e1e4e8; border-radius: var(--cds-radius); padding: 4px; }
-.bx-rose-when { flex: 1; text-align: center; font-size: var(--cds-font-size-caption); }
-.bx-rose-when b { font-weight: var(--cds-font-weight-medium); }
-.bx-arrow { font: inherit; font-size: 12px; width: 30px; height: 26px; border: 0; border-radius: 4px; background: #2f74c0; color: #fff; cursor: pointer; flex: none; }
-.bx-arrow:disabled { opacity: 0.3; cursor: default; }
-/* Period bar: between the two roses on a phone, below both when they sit side by side. */
-#rosa-ventana { grid-column: 1 / -1; }
-@media (min-width: 640px) { #rosa-ventana { order: 3; } }
-#about summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
-#about ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; color: var(--color-fg-muted); line-height: 1.5; }
-.bx-melt-key { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: #b39ddb; margin-right: 4px; vertical-align: -1px; }
+:root { --bg: #0f2436; --card: #16324a; --line: #2c4a63; --fg: #ffffff; --soft: #d6e3ee; --muted: #b9cad8;
+  --warm: #ffb4a8; --cool: #9fd3f0; --accent: #4fc3f7; --gust: #2f86c8; --press: #c9a7ff; --up: #8be0a4; --down: #ffb4a8;
+  --num: "Oswald", "Bahnschrift", "DIN Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.app { max-width: 520px; margin: 0 auto; padding-bottom: 28px; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 8px; gap: 12px; }
+.top h1 { margin: 0; font-family: var(--num); font-weight: 500; font-size: 26px; letter-spacing: 1px; }
+.sub { font-size: 13px; color: var(--muted); }
+.round { width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line); background: var(--card); display: flex; align-items: center; justify-content: center; flex: none; }
+.round:disabled { opacity: .35; cursor: default; }
+.warn { margin: 4px 16px 8px; padding: 10px 12px; border-radius: 12px; background: #4a2f12; color: #ffd8a8; font-size: 13px; }
+.hero { padding: 6px 20px 20px; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.big { font-family: var(--num); font-size: 92px; line-height: 1; font-weight: 400; }
+.big small { font-size: 36px; vertical-align: top; }
+.feels { font-size: 16px; color: var(--soft); margin-top: 6px; }
+.feels b, .hilo b { color: var(--fg); }
+.hilo { display: flex; flex-direction: column; gap: 6px; text-align: right; font-size: 15px; white-space: nowrap; }
+.card { margin: 0 16px; background: var(--card); border-radius: 18px; padding: 16px; }
+.wind { display: flex; gap: 16px; align-items: center; }
+.wind .info { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.label { font-size: 12px; color: var(--muted); letter-spacing: .5px; }
+.windnum { font-family: var(--num); font-size: 40px; line-height: 1; }
+.windnum small, .tile .v small { font-size: 16px; }
+.tiles { margin: 12px 16px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tile { background: var(--card); border-radius: 14px; padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tile .v { font-family: var(--num); font-size: 26px; white-space: nowrap; }
+.tile .n { font-size: 12px; color: var(--muted); }
+.sec { margin: 22px 16px 10px; display: flex; justify-content: space-between; align-items: center; }
+.sec h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.link { background: none; border: 0; color: var(--cool); font-size: 15px; padding: 10px 0; }
+.chart { margin: 0 16px 10px; background: var(--card); border-radius: 14px; padding: 12px 12px 8px; }
+.chart .h { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 4px; }
+.chart .h span:first-child { color: var(--muted); }
+.chart svg { display: block; width: 100%; height: auto; }
+.plot { position: relative; touch-action: pan-y; -webkit-tap-highlight-color: transparent; cursor: crosshair; }
+.tip { position: absolute; top: 4px; pointer-events: none; background: #0b1b29; border: 1px solid #3d6283; border-radius: 10px; padding: 6px 9px; font-size: 12px; line-height: 1.45; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.35); z-index: 2; }
+.tip b { font-size: 14px; }
+.tip .t { color: var(--muted); }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--soft); margin-top: 2px; }
+.sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.seg { margin: 6px 16px 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--card); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg button { height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--soft); font-size: 13px; font-weight: 500; }
+.seg button.on { background: var(--accent); color: var(--bg); font-weight: 600; }
+.nav { margin: 0 16px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nav span { font-size: 14px; color: var(--soft); text-align: center; }
+.foot { margin: 18px 20px 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.foot a { color: var(--cool); }
+.loading { padding: 80px 20px; text-align: center; color: var(--muted); }
 </style>
 </head>
 <body>
-<div class="bc-bar">
-  <div class="bc-row"><img src="icon-192.png" alt=""><span class="bc-name">Baguales Clima</span></div>
-  <nav class="bc-menu" aria-label="Grupos de estaciones">
-    <button type="button" class="bc-item is-active" aria-current="page">Estaciones altas</button>
-    <button type="button" class="bc-item" disabled>Estaciones bajas <small>(próximamente)</small></button>
-  </nav>
-</div>
+<div class="app">
 
-
-<div class="bx">
-  <header id="overview">
-    <h1 class="bx-title">Estaciones altas</h1>
-    <p class="bx-lede">La Mesada y Antena. Última lectura: La Mesada <b data-draw="val" data-fmt="time" data-source="latest" data-field="time_local" data-where="station=lm">—</b>, Antena <b data-draw="val" data-fmt="time" data-source="latest" data-field="time_local" data-where="station=an">—</b>. Los rangos rápidos cuentan hacia atrás desde la última lectura.</p>
-    <p class="bx-muted" id="bx-loaded" style="margin:4px 0 0"></p>
+  <header class="top">
+    <button type="button" class="round" id="back" aria-label="Volver" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </button>
+    <div style="flex: 1; min-width: 0">
+      <h1 id="title">BAGUALES</h1>
+      <div class="sub" id="last">Cargando…</div>
+    </div>
+    <button type="button" class="round" id="refresh" aria-label="Actualizar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 4v5h-5"></path></svg>
+    </button>
   </header>
-  <div class="bx-card bx-loading">Cargando datos de las estaciones…</div>
 
-  <nav class="bx-tabs" role="tablist" aria-label="Páginas">
-    <button type="button" class="bx-tab is-active" role="tab" aria-selected="true" data-tab="bloques">Bloques</button>
-    <button type="button" class="bx-tab" role="tab" aria-selected="false" data-tab="graficos">Gráficos</button>
-    <button type="button" class="bx-tab" role="tab" aria-selected="false" data-tab="datos">Datos</button>
-  </nav>
+  <div class="seg" id="stations" role="group" aria-label="Estación" hidden></div>
+  <div class="warn" id="stale" hidden></div>
+  <div class="loading" id="loading">Cargando datos de la estación…</div>
 
-  <section id="bloques" class="bx-page">
-    <div class="bx-card bx-filter" id="filtro-b">
-      <div class="bx-controls">
-        <div class="bx-presets" role="group" aria-label="Días operacionales">
-          <button type="button" class="bx-btn" data-page="b" data-preset="day0">Día operacional</button>
-          <button type="button" class="bx-btn" data-page="b" data-preset="day2">2 días operacionales</button>
-          <button type="button" class="bx-btn" data-page="b" data-preset="h72">72 horas</button>
-        </div>
-        <label class="bx-field">Desde<input type="date" class="bx-input" data-draw="range-input" data-page="b" data-end="from" aria-label="Primer día del rango, desde las 00:00"></label>
-        <label class="bx-field">Hasta<input type="date" class="bx-input" data-draw="range-input" data-page="b" data-end="to" aria-label="Último día del rango, hasta las 23:59"></label>
+  <main id="now" hidden>
+    <section class="hero">
+      <div>
+        <div class="big" id="temp">—</div>
+        <div class="feels">Sensación térmica <b id="feels">—</b></div>
       </div>
-      <div class="bx-rose-nav">
-        <button type="button" class="bx-arrow" data-dstep="-1" aria-label="Período anterior">◀</button>
-        <div class="bx-rose-when"><b data-draw="val" data-fmt="time" data-source="ranges" data-field="from" data-where="page=b">—</b> a <b data-draw="val" data-fmt="time" data-source="ranges" data-field="to" data-where="page=b">—</b></div>
-        <button type="button" class="bx-arrow" data-dstep="1" aria-label="Período siguiente">▶</button>
+      <div class="hilo">
+        <span style="color: var(--warm)">Máx. <b id="tmax">—</b> <span class="sub" id="tmaxt"></span></span>
+        <span style="color: var(--cool)">Mín. <b id="tmin">—</b> <span class="sub" id="tmint"></span></span>
+        <span class="sub" id="since"></span>
       </div>
-      <p class="bx-muted bx-note-line">El día operacional va de 08:00 a 07:59. El período se aplica a las tres páginas; las flechas lo mueven hacia atrás o adelante.</p>
-    </div>
-    <div class="bx-stations">
-      <div class="bx-station-panel" id="bloques-lm">
-        <div class="bx-panel-head">
-          <h2 class="bx-h2"><i class="bx-dot bx-dot-lm"></i>La Mesada</h2>
-          <div class="bx-muted"><span data-draw="val" data-fmt="0" data-source="bstats" data-field="readings" data-where="station=lm">—</span> lecturas en el rango</div>
-        </div>
-        <div class="bx-grid3">
-          <div class="bx-card bx-tile" id="temp-lm">
-            <div class="bx-label">Temperatura</div>
-            <div class="bx-tbars" data-draw="tbars" data-st="lm" data-source="bstats"></div>
-          </div>
-          <div class="bx-card bx-tile" id="viento-lm">
-            <div class="bx-label">Viento, última lectura</div>
-            <div class="bx-dial" data-draw="compass" data-st="lm" data-source="bstats"></div>
-            <div class="bx-sub bx-c">Del <span data-draw="val" data-fmt="text" data-source="bstats" data-field="wind_last_dir" data-where="station=lm">—</span>, ráfaga <span data-draw="val" data-fmt="1" data-source="bstats" data-field="wind_last_gust" data-where="station=lm">—</span> km/h, <span data-draw="val" data-fmt="time" data-source="bstats" data-field="wind_last_time" data-where="station=lm">—</span></div>
-            <div class="bx-sub bx-c">Promedio del rango <span data-draw="val" data-fmt="1" data-source="bstats" data-field="wind_mean" data-where="station=lm">—</span> km/h, predominante del <span data-draw="val" data-fmt="text" data-source="bstats" data-field="prevailing_dir" data-where="station=lm">—</span></div>
-          </div>
-          <div class="bx-card bx-tile" id="rafaga-lm">
-            <div class="bx-label">Ráfaga máxima</div>
-            <div class="bx-dial" data-draw="gustcompass" data-st="lm" data-source="bstats"></div>
-            <div class="bx-sub bx-c">Del <span data-draw="val" data-fmt="text" data-source="bstats" data-field="gust_max_dir" data-where="station=lm">—</span>, <span data-draw="val" data-fmt="time" data-source="bstats" data-field="gust_max_time" data-where="station=lm">—</span></div>
-          </div>
-          <div class="bx-card bx-tile" id="precip-lm">
-            <div class="bx-label">Lluvia</div>
-            <div class="bx-dial" data-draw="onebar" data-st="lm" data-source="bstats"></div>
-            <div class="bx-sub bx-c">Total del rango. <span class="bx-melt-key"></span>Posible nieve derretida: <span data-draw="val" data-fmt="1" data-source="bstats" data-field="melt_mm" data-where="station=lm">—</span> mm</div>
-          </div>
-          <div class="bx-card bx-tile" id="hr-lm">
-            <div class="bx-label">Humedad relativa</div>
-            <div class="bx-dial" data-draw="rhgauge" data-st="lm" data-source="bstats"></div>
-            <div class="bx-sub bx-c">Aguja: última lectura. Rango <span data-draw="val" data-fmt="0" data-source="bstats" data-field="rh_min" data-where="station=lm">—</span> a <span data-draw="val" data-fmt="0" data-source="bstats" data-field="rh_max" data-where="station=lm">—</span> %, media <span data-draw="val" data-fmt="0" data-source="bstats" data-field="rh_mean" data-where="station=lm">—</span> %</div>
-          </div>
-          <div class="bx-card bx-tile" id="solar-lm">
-            <div class="bx-label">Radiación solar</div>
-            <div class="bx-dial" data-draw="solargauge" data-st="lm" data-source="bstats"></div>
-            <div class="bx-sub bx-c">Aguja: última lectura. Máx. <span data-draw="val" data-fmt="0" data-source="bstats" data-field="solar_max" data-where="station=lm">—</span> W/m², <span data-draw="val" data-fmt="time" data-source="bstats" data-field="solar_max_time" data-where="station=lm">—</span></div>
-          </div>
-        </div>
-        <p class="bx-frozen bx-muted" data-st="lm" hidden><span data-draw="val" data-fmt="0" data-source="bstats" data-field="frozen" data-where="station=lm">—</span> lecturas de este rango con posible anemómetro congelado (viento y ráfaga en 0 con temperatura bajo 1 °C y humedad alta). No se cuentan como calma.</p>
-      </div>
-      <div class="bx-station-panel" id="bloques-an">
-        <div class="bx-panel-head">
-          <h2 class="bx-h2"><i class="bx-dot bx-dot-an"></i>Antena</h2>
-          <div class="bx-muted"><span data-draw="val" data-fmt="0" data-source="bstats" data-field="readings" data-where="station=an">—</span> lecturas en el rango</div>
-        </div>
-        <div class="bx-grid3">
-          <div class="bx-card bx-tile" id="temp-an">
-            <div class="bx-label">Temperatura</div>
-            <div class="bx-tbars" data-draw="tbars" data-st="an" data-source="bstats"></div>
-          </div>
-          <div class="bx-card bx-tile" id="viento-an">
-            <div class="bx-label">Viento, última lectura</div>
-            <div class="bx-dial" data-draw="compass" data-st="an" data-source="bstats"></div>
-            <div class="bx-sub bx-c">Del <span data-draw="val" data-fmt="text" data-source="bstats" data-field="wind_last_dir" data-where="station=an">—</span>, ráfaga <span data-draw="val" data-fmt="1" data-source="bstats" data-field="wind_last_gust" data-where="station=an">—</span> km/h, <span data-draw="val" data-fmt="time" data-source="bstats" data-field="wind_last_time" data-where="station=an">—</span></div>
-            <div class="bx-sub bx-c">Promedio del rango <span data-draw="val" data-fmt="1" data-source="bstats" data-field="wind_mean" data-where="station=an">—</span> km/h, predominante del <span data-draw="val" data-fmt="text" data-source="bstats" data-field="prevailing_dir" data-where="station=an">—</span></div>
-          </div>
-          <div class="bx-card bx-tile" id="rafaga-an">
-            <div class="bx-label">Ráfaga máxima</div>
-            <div class="bx-dial" data-draw="gustcompass" data-st="an" data-source="bstats"></div>
-            <div class="bx-sub bx-c">Del <span data-draw="val" data-fmt="text" data-source="bstats" data-field="gust_max_dir" data-where="station=an">—</span>, <span data-draw="val" data-fmt="time" data-source="bstats" data-field="gust_max_time" data-where="station=an">—</span></div>
-          </div>
-          <div class="bx-card bx-tile" id="precip-an">
-            <div class="bx-label">Lluvia</div>
-            <div class="bx-dial" data-draw="onebar" data-st="an" data-source="bstats"></div>
-            <div class="bx-sub bx-c">Total del rango. <span class="bx-melt-key"></span>Posible nieve derretida: <span data-draw="val" data-fmt="1" data-source="bstats" data-field="melt_mm" data-where="station=an">—</span> mm</div>
-          </div>
-          <div class="bx-card bx-tile" id="hr-an">
-            <div class="bx-label">Humedad relativa</div>
-            <div class="bx-dial" data-draw="rhgauge" data-st="an" data-source="bstats"></div>
-            <div class="bx-sub bx-c">Aguja: última lectura. Rango <span data-draw="val" data-fmt="0" data-source="bstats" data-field="rh_min" data-where="station=an">—</span> a <span data-draw="val" data-fmt="0" data-source="bstats" data-field="rh_max" data-where="station=an">—</span> %, media <span data-draw="val" data-fmt="0" data-source="bstats" data-field="rh_mean" data-where="station=an">—</span> %</div>
-          </div>
-          <div class="bx-card bx-tile" id="solar-an">
-            <div class="bx-label">Radiación solar</div>
-            <div class="bx-dial" data-draw="solargauge" data-st="an" data-source="bstats"></div>
-            <div class="bx-sub bx-c">Aguja: última lectura. Máx. <span data-draw="val" data-fmt="0" data-source="bstats" data-field="solar_max" data-where="station=an">—</span> W/m², <span data-draw="val" data-fmt="time" data-source="bstats" data-field="solar_max_time" data-where="station=an">—</span></div>
-          </div>
-        </div>
-        <p class="bx-frozen bx-muted" data-st="an" hidden><span data-draw="val" data-fmt="0" data-source="bstats" data-field="frozen" data-where="station=an">—</span> lecturas de este rango con posible anemómetro congelado (viento y ráfaga en 0 con temperatura bajo 1 °C y humedad alta). No se cuentan como calma.</p>
-      </div>
-    </div>
-    <div class="bx-grid-bottom">
-      <div class="bx-card bx-tile" id="presion">
-        <div class="bx-label">Presión, común a ambas estaciones</div>
-        <div class="bx-dial" data-draw="baro" data-source="bstats"></div>
-        <div class="bx-sub bx-c">Aguja: última lectura. Rango <span data-draw="val" data-fmt="1" data-source="bstats" data-field="pressure_min" data-where="station=lm">—</span> a <span data-draw="val" data-fmt="1" data-source="bstats" data-field="pressure_max" data-where="station=lm">—</span> mb, cambio <span data-draw="val" data-fmt="signed" data-source="bstats" data-field="pressure_change" data-where="station=lm">—</span> mb</div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="graficos" class="bx-page" hidden>
-    <div class="bx-card bx-filter" id="filtro-g">
-      <div class="bx-controls">
-        <div class="bx-presets" role="group" aria-label="Días operacionales">
-          <button type="button" class="bx-btn" data-page="g" data-preset="day0">Día operacional</button>
-          <button type="button" class="bx-btn" data-page="g" data-preset="day2">2 días operacionales</button>
-          <button type="button" class="bx-btn" data-page="g" data-preset="h72">72 horas</button>
-        </div>
-        <label class="bx-field">Desde<input type="date" class="bx-input" data-draw="range-input" data-page="g" data-end="from" aria-label="Primer día del rango, desde las 00:00"></label>
-        <label class="bx-field">Hasta<input type="date" class="bx-input" data-draw="range-input" data-page="g" data-end="to" aria-label="Último día del rango, hasta las 23:59"></label>
+    <section class="card wind">
+      <svg id="compass" width="118" height="118" viewBox="0 0 120 120" role="img" aria-label="Dirección del viento"></svg>
+      <div class="info">
+        <div class="label">VIENTO</div>
+        <div class="windnum" id="wspd">—</div>
+        <div style="font-size: 15px; color: var(--soft)">Ráfaga <b style="color: var(--fg)" id="wgust">—</b></div>
+        <div class="sub" id="wmax"></div>
       </div>
-      <div class="bx-rose-nav">
-        <button type="button" class="bx-arrow" data-dstep="-1" aria-label="Período anterior">◀</button>
-        <div class="bx-rose-when"><b data-draw="val" data-fmt="time" data-source="ranges" data-field="from" data-where="page=g">—</b> a <b data-draw="val" data-fmt="time" data-source="ranges" data-field="to" data-where="page=g">—</b></div>
-        <button type="button" class="bx-arrow" data-dstep="1" aria-label="Período siguiente">▶</button>
-      </div>
-      <p class="bx-muted bx-note-line">El día operacional va de 08:00 a 07:59. El período se aplica a las tres páginas; las flechas lo mueven hacia atrás o adelante.</p>
-    </div>
-    <div class="bx-roses">
-      <div class="bx-card" id="rosa-lm">
-        <h3 class="bx-h3"><i class="bx-dot bx-dot-lm"></i>Rosa de vientos, La Mesada</h3>
-        <div class="bx-muted">Calma <span data-draw="val" data-fmt="0" data-source="rose_stats" data-field="calm_pct" data-where="station=lm">—</span> %</div>
-        <div class="bx-rose" data-draw="rose" data-st="lm" data-source="roses"></div>
-      </div>
-      <div class="bx-card" id="rosa-an">
-        <h3 class="bx-h3"><i class="bx-dot bx-dot-an"></i>Rosa de vientos, Antena</h3>
-        <div class="bx-muted">Calma <span data-draw="val" data-fmt="0" data-source="rose_stats" data-field="calm_pct" data-where="station=an">—</span> %</div>
-        <div class="bx-rose" data-draw="rose" data-st="an" data-source="roses"></div>
-      </div>
-    </div>
-    <div class="bx-legend" aria-label="Rangos de velocidad del viento">
-      <span><i class="bx-sw" data-i="0"></i>1–25 km/h</span><span><i class="bx-sw" data-i="1"></i>26–40 km/h</span><span><i class="bx-sw" data-i="2"></i>41–60 km/h</span><span><i class="bx-sw" data-i="3"></i>60+ km/h</span>
-      <span>Las dos rosas usan la misma escala.</span>
-    </div>
-    <div class="bx-charts">
-      <div class="bx-card" id="g-temp"><h3 class="bx-h3">Temperatura (°C)</h3><div class="bx-chart" data-draw="chart" data-chart="temp" data-source="grows"></div></div>
-      <div class="bx-card" id="g-viento-lm"><h3 class="bx-h3"><i class="bx-dot bx-dot-lm"></i>Viento, La Mesada (km/h)</h3><div class="bx-muted">Las flechas apuntan hacia donde sopla el viento; los puntos rojos son ráfagas.</div><div class="bx-chart" data-draw="chart" data-chart="wind" data-st="lm" data-source="grows"></div></div>
-      <div class="bx-card" id="g-viento-an"><h3 class="bx-h3"><i class="bx-dot bx-dot-an"></i>Viento, Antena (km/h)</h3><div class="bx-muted">Las flechas apuntan hacia donde sopla el viento; los puntos rojos son ráfagas.</div><div class="bx-chart" data-draw="chart" data-chart="wind" data-st="an" data-source="grows"></div></div>
-      <div class="bx-card" id="g-precip"><h3 class="bx-h3">Lluvia por día operacional (mm)</h3><div class="bx-muted">El período elegido; cada día va de 08:00 a 07:59.</div><div class="bx-chart" data-draw="pbars" data-source="gprecip"></div></div>
-      <div class="bx-card" id="g-hr"><h3 class="bx-h3">Humedad relativa (%)</h3><div class="bx-chart" data-draw="chart" data-chart="rh" data-source="grows"></div></div>
-      <div class="bx-card" id="g-solar"><h3 class="bx-h3">Radiación solar (W/m²)</h3><div class="bx-chart" data-draw="chart" data-chart="solar" data-source="grows"></div></div>
-      <div class="bx-card" id="g-presion"><h3 class="bx-h3">Presión (mb)</h3><div class="bx-chart" data-draw="chart" data-chart="pressure" data-source="grows"></div></div>
-    </div>
-  </section>
+    </section>
 
-  <section id="datos" class="bx-page" hidden>
-    <div class="bx-card bx-filter" id="filtro-d">
-      <div class="bx-controls">
-        <div class="bx-presets" role="group" aria-label="Días operacionales">
-          <button type="button" class="bx-btn" data-page="d" data-preset="day0">Día operacional</button>
-          <button type="button" class="bx-btn" data-page="d" data-preset="day2">2 días operacionales</button>
-          <button type="button" class="bx-btn" data-page="d" data-preset="h72">72 horas</button>
-        </div>
-        <label class="bx-field">Desde<input type="date" class="bx-input" data-draw="range-input" data-page="d" data-end="from" aria-label="Primer día del rango, desde las 00:00"></label>
-        <label class="bx-field">Hasta<input type="date" class="bx-input" data-draw="range-input" data-page="d" data-end="to" aria-label="Último día del rango, hasta las 23:59"></label>
-        <label class="bx-field">Estación<select class="bx-input bx-station" aria-label="Estación"><option value="both">Ambas</option><option value="lm">La Mesada</option><option value="an">Antena</option></select></label>
-        <button type="button" class="bx-btn bx-csv">Descargar CSV</button>
-      </div>
-      <div class="bx-rose-nav">
-        <button type="button" class="bx-arrow" data-dstep="-1" aria-label="Período anterior">◀</button>
-        <div class="bx-rose-when"><b data-draw="val" data-fmt="time" data-source="ranges" data-field="from" data-where="page=d">—</b> a <b data-draw="val" data-fmt="time" data-source="ranges" data-field="to" data-where="page=d">—</b></div>
-        <button type="button" class="bx-arrow" data-dstep="1" aria-label="Período siguiente">▶</button>
-      </div>
-      <p class="bx-muted bx-note-line">El día operacional va de 08:00 a 07:59. El período se aplica a las tres páginas; las flechas lo mueven hacia atrás o adelante.</p>
-    </div>
-    <div class="bx-scroll" id="tabla">
-      <table class="bx-table" data-source="dsel" data-row-key="time_local">
-        <thead><tr>
-          <th data-field="time_local" class="bx-l">Hora</th><th data-field="station" class="bx-l">Estación</th><th data-field="temp_c">Temp. °C</th><th data-field="dew_point_c">Punto de rocío °C</th><th data-field="rh_pct">HR %</th><th data-field="wind_avg_kmh">Viento km/h</th><th data-field="wind_gust_kmh">Ráfaga km/h</th><th data-field="dir_compass">Dir.</th><th data-field="precip_mm">Lluvia mm</th><th data-field="melt_mm">Posible nieve derretida* mm</th><th data-field="solar_wm2">Rad. solar W/m²</th><th data-field="pressure_hpa">Presión mb</th><th data-field="note" class="bx-l">Nota</th>
-        </tr></thead>
-        <tbody data-draw="table-body"></tbody>
-      </table>
-    </div>
-    <p class="bx-muted" style="margin:0">* Lluvia registrada con humedad bajo 80 % o temperatura de −2 °C o menos: probablemente nieve derretida en el pluviómetro, no lluvia.</p>
-    <button type="button" class="bx-btn bx-more" hidden>Mostrar 300 filas más</button>
-  </section>
+    <section class="tiles">
+      <div class="tile"><span class="label">LLUVIA</span><span class="v" id="rain">—</span><span class="n">día operacional</span></div>
+      <div class="tile"><span class="label">HUMEDAD</span><span class="v" id="rh">—</span><span class="n" id="dew"></span></div>
+      <div class="tile"><span class="label">PRESIÓN</span><span class="v" id="press">—</span><span class="n" id="trend"></span></div>
+    </section>
 
-  <details id="about">
-    <summary>Acerca de estos datos</summary>
-    <ul>
-      <li>Ambas estaciones son Davis Vantage Pro2 inalámbricas que transmiten a una WeatherLink Live: La Mesada es el transmisor 3 y Antena el transmisor 1. Las lecturas están en la planilla "Baguales Weather Station Data", una pestaña por estación, en registros cada 15 minutos descargados del historial de WeatherLink (agosto 2024 a octubre 2026).</li>
-      <li>La presión viene del barómetro de la WeatherLink Live, así que es la misma para ambas estaciones. Está reducida al nivel del mar.</li>
-      <li>El día operacional va de 08:00 a 07:59. "Día operacional" y "2 días operacionales" muestran días operacionales completos; "72 horas" muestra las últimas 72 horas. Cuentan hacia atrás desde la última lectura de cualquiera de las dos estaciones, así que siguen mostrando datos mientras las estaciones están fuera de línea; las flechas mueven el período hacia atrás o adelante. Las fechas "Desde" y "Hasta" eligen días completos de 00:00 a 23:59. Los bloques, los gráficos y las rosas de vientos muestran el período elegido.</li>
-      <li>La tabla de datos y la descarga CSV usan días calendario completos, de 00:00 a 23:59, como los datos estándar de una estación meteorológica: muestran cada día que toca el período elegido, empezando a medianoche y con la hora más temprana arriba.</li>
-      <li>Los valores imposibles quedan en blanco (por ejemplo una ráfaga de 372 km/h en Antena el 15 ago 2025, o radiación solar sobre 1.400 W/m²). Cuando el viento y la ráfaga marcan 0 durante una hora o más con temperatura bajo 1 °C y humedad de 90 % o más, se marca como posible anemómetro congelado y no se cuenta como calma.</li>
-      <li>El pluviómetro Davis no es calefaccionado: la nieve se registra con atraso, cuando se derrite. Todo lo que registra se muestra como lluvia, salvo cuando la humedad está bajo 80 % o la temperatura en −2 °C o menos: eso se marca en tono claro como posible nieve derretida en el embudo.</li>
-      <li>Los controles del período están en cada página, pero el período es uno solo: lo que se elige en Bloques, Gráficos o Datos se aplica a las tres páginas y a ambas estaciones.</li>
-    </ul>
-  </details>
+    <div class="sec">
+      <h2 id="dayTitle"></h2>
+      <button type="button" class="link" id="toCharts">Ver gráficos ›</button>
+    </div>
+    <div class="chart"><div class="h"><span>Temperatura (°C)</span><span id="mt"></span></div><div class="plot" id="mini-temp"></div></div>
+    <div class="chart"><div class="h"><span>Viento y ráfagas (km/h)</span><span id="mw"></span></div><div class="plot" id="mini-wind"></div>
+      <div class="legend"><span><i class="sw" style="background: var(--fg)"></i>Promedio</span><span><i class="sw" style="background: var(--gust)"></i>Ráfaga</span></div></div>
+  </main>
+
+  <main id="charts" hidden>
+    <div class="seg" role="group" aria-label="Período">
+      <button type="button" data-p="day0">Día operacional</button>
+      <button type="button" data-p="day2">2 días</button>
+      <button type="button" data-p="h72">72 horas</button>
+    </div>
+    <div class="nav">
+      <button type="button" class="round" id="prev" aria-label="Período anterior">‹</button>
+      <span id="period"></span>
+      <button type="button" class="round" id="next" aria-label="Período siguiente">›</button>
+    </div>
+    <div class="chart"><div class="h"><span>Temperatura</span><span id="ct"></span></div><div class="plot" id="c-temp"></div></div>
+    <div class="chart"><div class="h"><span>Viento y ráfagas</span><span id="cw"></span></div><div class="plot" id="c-wind"></div>
+      <div class="legend"><span><i class="sw" style="background: var(--fg)"></i>Promedio</span><span><i class="sw" style="background: var(--gust)"></i>Ráfaga</span></div></div>
+    <div class="chart"><div class="h"><span>Lluvia por hora</span><span id="cr"></span></div><div class="plot" id="c-rain"></div></div>
+    <div class="chart"><div class="h"><span>Presión</span><span id="cp"></span></div><div class="plot" id="c-press"></div></div>
+  </main>
+
+  <p class="foot">El día operacional va de 08:00 a 07:59, hora de Chile. Datos de las estaciones La Mesada y Antena, cada 15 minutos. La presión es la misma para ambas. Tabla completa y descarga CSV en el <a href="https://script.google.com/macros/s/AKfycbw9sRlnfrC13tR0vlOrpY6d7EZidxKHn7Dc9aSu48O2omSROQEzuCAra7YcfBbFAhqqdw/exec" target="_blank" rel="noopener">dashboard completo</a>. ¿Prefiere la app anterior? <a href="completo/">Versión completa</a>.</p>
 </div>
 
-<script src="d3.min.js"></script>
-<script src="app.js?v=10"></script>
+<script>
+// Baguales Clima: current conditions and charts for a general audience.
+const CONFIG = {"name": "BAGUALES", "dataUrl": "https://script.google.com/macros/s/AKfycbw9sRlnfrC13tR0vlOrpY6d7EZidxKHn7Dc9aSu48O2omSROQEzuCAra7YcfBbFAhqqdw/exec?data=1", "opHour": 8, "stations": [{"id": "lm", "name": "La Mesada"}, {"id": "an", "name": "Antena"}]};
+const DATA_URL = CONFIG.dataUrl;
+const OP_HOUR = CONFIG.opHour; // operational day starts at this hour
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+const HOUR = 3600e3, DAY = 86400e3;
+
+const toMs = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : NaN; };
+const fromMs = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
+const nowLocal = () => {
+  const p = {};
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+};
+const opStart = (ms) => Math.floor((ms - OP_HOUR * HOUR) / DAY) * DAY + OP_HOUR * HOUR;
+const nf = (v, dp = 1) => (v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('es-CL', { minimumFractionDigits: dp, maximumFractionDigits: dp, useGrouping: false }));
+const hm = (t) => (t ? String(t).slice(11, 16) : '');
+const dayLabel = (ms) => { const d = new Date(ms); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+const when = (t) => (t ? `${dayLabel(toMs(t))} ${hm(t)}` : '—');
+const sector = (deg) => (deg == null || isNaN(deg) ? null : Math.round((((+deg % 360) + 360) % 360) / 22.5) % 16);
+const compassName = (deg) => { const i = sector(deg); return i == null ? '' : POINTS[i]; };
+
+// ---------- Reading the data feed ----------
+const NUM = ['temp_c', 'rh_pct', 'dew_point_c', 'pressure_hpa', 'wind_avg_kmh', 'wind_gust_kmh', 'wind_dir_deg', 'precip_mm', 'wind_chill_c'];
+const num = (x) => { if (x == null || x === '') return null; const n = Number(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
+const within = (v, lo, hi) => (v == null || v < lo || v > hi ? null : v);
+function parseSheet(values) {
+  const head = (values && values[0]) || [];
+  return (values || []).slice(1).filter((r) => r[0]).map((r) => {
+    const o = {};
+    head.forEach((h, i) => { o[h] = NUM.includes(h) ? num(r[i]) : (r[i] == null ? '' : String(r[i])); });
+    return o;
+  });
+}
+function cleanRow(r) {
+  // WeatherLink sometimes sends partial records; drop them and blank impossible values.
+  if (r.temp_c == null && r.rh_pct == null && r.pressure_hpa == null) return null;
+  return { ...r,
+    temp_c: within(r.temp_c, -50, 45), dew_point_c: within(r.dew_point_c, -60, 40), wind_chill_c: within(r.wind_chill_c, -70, 45),
+    rh_pct: within(r.rh_pct, 0, 100), pressure_hpa: within(r.pressure_hpa, 850, 1090), wind_avg_kmh: within(r.wind_avg_kmh, 0, 250),
+    wind_gust_kmh: within(r.wind_gust_kmh, 0, 300), wind_dir_deg: within(r.wind_dir_deg, 0, 360), precip_mm: within(r.precip_mm, 0, 100) };
+}
+
+function parseConsole(values) {
+  // October console download (Tamidak): its own column names.
+  const head = (values && values[0]) || [], col = (n) => head.indexOf(n);
+  if (col('fecha_hora_chile') < 0) return [];
+  return values.slice(1).filter((r) => r[col('fecha_hora_chile')]).map((r) => ({
+    time_local: String(r[col('fecha_hora_chile')]), temp_c: num(r[col('temp_c')]), rh_pct: num(r[col('hum_rel_pct')]), dew_point_c: null,
+    pressure_hpa: num(r[col('presion_nmm_hpa')]), wind_avg_kmh: num(r[col('viento_prom_kmh')]), wind_gust_kmh: num(r[col('rafaga_max_kmh')]),
+    wind_dir_deg: num(r[col('dir_predominante_grados')]), precip_mm: num(r[col('precip_mm')]), wind_chill_c: null }));
+}
+const pick = () => { S.rows = S.all[S.station || '_'] || []; };
+
+// ---------- State ----------
+const S = { all: {}, rows: [], at: null, view: 'now', preset: 'day0', off: 0, station: CONFIG.stations ? CONFIG.stations[0].id : null };
+const pad = (n) => String(n).padStart(2, '0');
+// Periods count back from the latest reading, so they still show data while a station is offline.
+const anchorMs = () => Math.min(toMs(nowLocal()), S.rows.length ? toMs(S.rows[S.rows.length - 1].time_local) + 15 * 60e3 : Infinity);
+
+function period() {
+  const nowMs = anchorMs(), cur = opStart(nowMs);
+  const firstMs = S.rows.length ? toMs(S.rows[0].time_local) : nowMs, first = opStart(firstMs);
+  const off = Math.max(0, S.off);
+  if (S.preset === 'h72') {
+    const span = 72 * HOUR, b = Math.max(firstMs + span, nowMs - off * span), a = b - span;
+    return { a, b, end: b, prev: a > firstMs, next: b < nowMs };
+  }
+  const n = S.preset === 'day2' ? 2 : 1;
+  const last = Math.min(cur, Math.max(first + (n - 1) * DAY, cur - off * n * DAY));
+  const a = last - (n - 1) * DAY, b = last + DAY - 60e3;
+  return { a, b: Math.min(b, nowMs), end: b, prev: a > first, next: last < cur };
+}
+const rowsIn = (a, b) => S.rows.filter((r) => { const t = toMs(r.time_local); return t >= a && t <= b; });
+const extreme = (rows, k, more) => rows.reduce((best, r) => (r[k] != null && (!best || (more ? r[k] > best[k] : r[k] < best[k])) ? r : best), null);
+const sum = (rows, k) => rows.reduce((s, r) => s + (r[k] || 0), 0);
+
+// ---------- Charts (plain SVG) ----------
+function axisTicks(a, end) {
+  const span = end - a, step = span <= 26 * HOUR ? 3 * HOUR : span <= 50 * HOUR ? 6 * HOUR : 12 * HOUR;
+  const out = [];
+  for (let t = Math.ceil(a / step) * step; t <= end; t += step) out.push(t);
+  return out;
+}
+function frame(el, a, end, lo, hi, height, body, tip) {
+  const W = Math.max(280, Math.round(el.clientWidth || 340)), H = height, L = 4, R = 34, T = 8, B = 20;
+  const x = (t) => L + ((t - a) / (end - a)) * (W - L - R);
+  const y = (v) => T + (1 - (v - lo) / (hi - lo || 1)) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true">`;
+  // Shade every other operational day so the days are easy to tell apart.
+  for (let t = opStart(a); t < end; t += DAY) {
+    if (Math.round(t / DAY) % 2) s += `<rect x="${x(Math.max(t, a)).toFixed(1)}" y="${T}" width="${Math.max(0, x(Math.min(t + DAY, end)) - x(Math.max(t, a))).toFixed(1)}" height="${H - T - B}" fill="rgba(255,255,255,.04)"/>`;
+  }
+  [lo, (lo + hi) / 2, hi].forEach((v) => { s += `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#2c4a63" stroke-width="1"/><text x="${W - R + 4}" y="${(y(v) + 4).toFixed(1)}" fill="#b9cad8" font-size="10">${nf(v, Math.abs(hi - lo) < 6 ? 1 : 0)}</text>`; });
+  axisTicks(a, end).forEach((t) => {
+    const d = new Date(t), lab = d.getUTCHours() === 0 ? dayLabel(t) : String(d.getUTCHours()).padStart(2, '0');
+    s += `<text x="${x(t).toFixed(1)}" y="${H - 5}" fill="#b9cad8" font-size="10" text-anchor="middle">${lab}</text>`;
+  });
+  s += body(x, y) + '<g class="mark"></g></svg>';
+  el.innerHTML = s;
+  el._tip = tip ? { ...tip, a, end, W, L, R, T, B, H, x, y } : null;
+}
+function linePath(rows, k, x, y) {
+  let d = '', prev = null;
+  rows.forEach((r) => {
+    const t = toMs(r.time_local);
+    if (r[k] == null) { prev = null; return; }
+    d += `${prev == null || t - prev > 45 * 60e3 ? 'M' : 'L'}${x(t).toFixed(1)} ${y(r[k]).toFixed(1)} `;
+    prev = t;
+  });
+  return d;
+}
+function scale(vals, minSpan, floor0) {
+  const v = vals.filter((n) => n != null);
+  if (!v.length) return [0, 1];
+  let lo = Math.min(...v), hi = Math.max(...v);
+  if (floor0) lo = 0;
+  if (hi - lo < minSpan) { const m = (hi + lo) / 2; lo = floor0 ? 0 : m - minSpan / 2; hi = floor0 ? minSpan : m + minSpan / 2; }
+  return [lo, hi];
+}
+function tempChart(el, rows, a, end, h) {
+  const [lo, hi] = scale(rows.map((r) => r.temp_c), 4);
+  frame(el, a, end, lo, hi, h, (x, y) => `<path d="${linePath(rows, 'temp_c', x, y)}" fill="none" stroke="#ffb4a8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`,
+    { rows, dots: [['temp_c', '#ffb4a8']], html: (r) => `<b>${nf(r.temp_c)} °C</b>` + (r.wind_chill_c != null && r.wind_chill_c < r.temp_c - 0.4 ? `<br>Sensación ${nf(r.wind_chill_c)} °C` : '') });
+}
+function windChart(el, rows, a, end, h) {
+  const [lo, hi] = scale(rows.map((r) => r.wind_gust_kmh).concat(rows.map((r) => r.wind_avg_kmh)), 20, true);
+  frame(el, a, end, lo, hi, h, (x, y) => `<path d="${linePath(rows, 'wind_gust_kmh', x, y)}" fill="none" stroke="#2f86c8" stroke-width="1.8"/><path d="${linePath(rows, 'wind_avg_kmh', x, y)}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>`,
+    { rows, dots: [['wind_gust_kmh', '#2f86c8'], ['wind_avg_kmh', '#ffffff']], html: (r) => `<b>${nf(r.wind_avg_kmh, 0)} km/h</b> ${r.wind_avg_kmh >= 1 ? compassName(r.wind_dir_deg) : 'calma'}<br>Ráfaga ${nf(r.wind_gust_kmh)} km/h` });
+}
+function pressChart(el, rows, a, end, h) {
+  const [lo, hi] = scale(rows.map((r) => r.pressure_hpa), 4);
+  frame(el, a, end, lo, hi, h, (x, y) => `<path d="${linePath(rows, 'pressure_hpa', x, y)}" fill="none" stroke="#c9a7ff" stroke-width="2.5" stroke-linejoin="round"/>`,
+    { rows, dots: [['pressure_hpa', '#c9a7ff']], html: (r) => `<b>${nf(r.pressure_hpa)} hPa</b>` });
+}
+function rainChart(el, rows, a, end, h) {
+  const hours = new Map();
+  rows.forEach((r) => { if (r.precip_mm) { const k = Math.floor(toMs(r.time_local) / HOUR) * HOUR; hours.set(k, (hours.get(k) || 0) + r.precip_mm); } });
+  const [lo, hi] = scale([...hours.values()], 2, true);
+  frame(el, a, end, lo, hi, h, (x, y) => [...hours.entries()].map(([t, v]) => {
+    const xa = x(t) + 1, w = Math.max(2, x(t + HOUR) - x(t) - 2);
+    return `<rect x="${xa.toFixed(1)}" y="${y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(y(0) - y(v)).toFixed(1)}" rx="1.5" fill="#4fc3f7"/>`;
+  }).join(''), { hours, html: null });
+}
+
+// ---------- Tap a chart to read its values ----------
+function showTip(el, clientX) {
+  const m = el._tip, svg = el.querySelector('svg');
+  if (!m || !svg) return;
+  const box = svg.getBoundingClientRect(), sx = ((clientX - box.left) / box.width) * m.W;
+  const t = m.a + ((sx - m.L) / (m.W - m.L - m.R)) * (m.end - m.a);
+  let html = '', at = null, dots = '';
+  if (m.hours) {
+    const k = Math.floor(t / HOUR) * HOUR, v = m.hours.get(k) || 0;
+    at = k + HOUR / 2;
+    html = `<span class="t">${dayLabel(k)} ${fromMs(k).slice(11, 16)}–${fromMs(k + HOUR).slice(11, 16)}</span><br><b>${nf(v)} mm</b>`;
+  } else {
+    let best = null, bd = Infinity;
+    m.rows.forEach((r) => { const d = Math.abs(toMs(r.time_local) - t); if (d < bd) { bd = d; best = r; } });
+    if (!best || bd > 45 * 60e3) { hideTips(); return; }
+    at = toMs(best.time_local);
+    html = `<span class="t">${when(best.time_local)}</span><br>` + m.html(best);
+    m.dots.forEach(([k, c]) => { if (best[k] != null) dots += `<circle cx="${m.x(at).toFixed(1)}" cy="${m.y(best[k]).toFixed(1)}" r="4.5" fill="${c}" stroke="#0b1b29" stroke-width="2"/>`; });
+  }
+  const px = m.x(at);
+  svg.querySelector('.mark').innerHTML = `<line x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${m.T}" y2="${m.H - m.B}" stroke="#d6e3ee" stroke-width="1" stroke-dasharray="3 3"/>` + dots;
+  document.querySelectorAll('.tip').forEach((n) => { if (n.parentNode !== el) n.remove(); });
+  document.querySelectorAll('.plot').forEach((p) => { if (p !== el) { const g = p.querySelector('.mark'); if (g) g.innerHTML = ''; } });
+  let tip = el.querySelector('.tip');
+  if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; el.append(tip); }
+  tip.innerHTML = html;
+  // Keep the card beside the marker, inside the chart.
+  const xPx = (px / m.W) * box.width, w = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(box.width - w, xPx < box.width / 2 ? xPx + 10 : xPx - w - 10)) + 'px';
+}
+function hideTips() {
+  document.querySelectorAll('.tip').forEach((n) => n.remove());
+  document.querySelectorAll('.plot .mark').forEach((g) => { g.innerHTML = ''; });
+}
+document.querySelectorAll('.plot').forEach((el) => {
+  el.addEventListener('pointerdown', (e) => { el._down = true; showTip(el, e.clientX); });
+  el.addEventListener('pointermove', (e) => { if (el._down || e.pointerType === 'mouse') showTip(el, e.clientX); });
+  ['pointerup', 'pointercancel'].forEach((n) => el.addEventListener(n, () => { el._down = false; }));
+  el.addEventListener('pointerleave', (e) => { el._down = false; if (e.pointerType === 'mouse') hideTips(); });
+});
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.plot')) hideTips(); });
+
+// ---------- Drawing ----------
+const $ = (id) => document.getElementById(id);
+function drawCompass(deg) {
+  let s = '<circle cx="60" cy="60" r="52" fill="none" stroke="#2c4a63" stroke-width="8"/>';
+  [['N', 60, 20], ['E', 104, 64], ['S', 60, 110], ['O', 16, 64]].forEach(([l, x, y]) => { s += `<text x="${x}" y="${y}" text-anchor="middle" fill="#b9cad8" font-size="11">${l}</text>`; });
+  if (deg != null) s += `<g transform="rotate(${deg} 60 60)"><path d="M60 6 L70 28 L50 28 Z" fill="#4fc3f7"/></g>`;
+  s += `<text x="60" y="67" text-anchor="middle" fill="#fff" font-size="20" font-family="Oswald, Arial Narrow, sans-serif">${compassName(deg) || 'Calma'}</text>`;
+  $('compass').innerHTML = s;
+  $('compass').setAttribute('aria-label', deg != null ? 'Viento del ' + compassName(deg) : 'Sin dirección');
+}
+function render() {
+  if (!S.rows.length) return;
+  const last = S.rows[S.rows.length - 1], nowMs = toMs(nowLocal());
+  const age = Math.round((nowMs - toMs(last.time_local)) / 60000);
+  $('last').textContent = 'Última lectura ' + when(last.time_local);
+  $('stale').hidden = age <= 45;
+  $('stale').textContent = `Sin lecturas nuevas hace ${age} minutos.`;
+  if (CONFIG.stations) {
+    const box = $('stations');
+    box.hidden = false;
+    if (!box.children.length) CONFIG.stations.forEach((st) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.st = st.id; b.textContent = st.name; b.addEventListener('click', () => { S.station = st.id; S.off = 0; pick(); render(); }); box.append(b); });
+    [...box.children].forEach((b) => b.classList.toggle('on', b.dataset.st === S.station));
+  }
+  $('now').hidden = S.view !== 'now'; $('charts').hidden = S.view !== 'charts';
+  $('back').hidden = S.view !== 'charts';
+  $('title').textContent = S.view === 'charts' ? 'GRÁFICOS' : CONFIG.name;
+
+  if (S.view === 'now') {
+    const anc = anchorMs(), a = opStart(anc), day = rowsIn(a, anc);
+    const today = a === opStart(nowMs);
+    $('since').textContent = `desde las ${pad(OP_HOUR)}:00`;
+    $('dayTitle').textContent = (today ? 'Hoy' : 'Último día con datos, ' + dayLabel(a)) + `, desde las ${pad(OP_HOUR)}:00`;
+    const lastWith = (k) => { for (let i = S.rows.length - 1; i >= 0; i -= 1) if (S.rows[i][k] != null) return S.rows[i]; return null; };
+    const t = lastWith('temp_c'), w = lastWith('wind_avg_kmh'), p = lastWith('pressure_hpa'), hu = lastWith('rh_pct');
+    $('temp').innerHTML = t ? `${nf(t.temp_c)}<small>°C</small>` : '—';
+    $('feels').textContent = t && t.wind_chill_c != null ? nf(t.wind_chill_c) + ' °C' : '—';
+    const mx = extreme(day, 'temp_c', true), mn = extreme(day, 'temp_c', false);
+    $('tmax').textContent = mx ? nf(mx.temp_c) + '°' : '—'; $('tmaxt').textContent = mx ? hm(mx.time_local) : '';
+    $('tmin').textContent = mn ? nf(mn.temp_c) + '°' : '—'; $('tmint').textContent = mn ? hm(mn.time_local) : '';
+    drawCompass(w && w.wind_avg_kmh >= 1 ? w.wind_dir_deg : null);
+    $('wspd').innerHTML = w ? `${nf(w.wind_avg_kmh, 0)} <small>km/h</small>` : '—';
+    $('wgust').textContent = w && w.wind_gust_kmh != null ? nf(w.wind_gust_kmh) + ' km/h' : '—';
+    const g = extreme(day, 'wind_gust_kmh', true);
+    $('wmax').textContent = g ? `Ráfaga máx. del día ${nf(g.wind_gust_kmh)} km/h · ${hm(g.time_local)}` : '';
+    $('rain').innerHTML = `${nf(sum(day, 'precip_mm'))} <small>mm</small>`;
+    $('rh').innerHTML = hu ? `${nf(hu.rh_pct, 0)} <small>%</small>` : '—';
+    $('dew').textContent = hu && hu.dew_point_c != null ? 'rocío ' + nf(hu.dew_point_c) + ' °C' : '';
+    $('press').innerHTML = p ? `${nf(p.pressure_hpa, 0)} <small>hPa</small>` : '—';
+    // Pressure trend over the last 3 hours.
+    const before = p ? S.rows.filter((r) => r.pressure_hpa != null && toMs(r.time_local) <= toMs(p.time_local) - 3 * HOUR).pop() : null;
+    const ch = p && before ? p.pressure_hpa - before.pressure_hpa : null;
+    $('trend').innerHTML = ch == null ? '' : ch >= 1 ? '<span style="color: var(--up)">↑ subiendo</span>' : ch <= -1 ? '<span style="color: var(--down)">↓ bajando</span>' : '→ estable';
+    $('mt').textContent = mx && mn ? `${nf(mx.temp_c)}° / ${nf(mn.temp_c)}°` : '';
+    $('mw').textContent = g ? 'máx. ' + nf(g.wind_gust_kmh) : '';
+    tempChart($('mini-temp'), day, a, a + DAY - 60e3, 120);
+    windChart($('mini-wind'), day, a, a + DAY - 60e3, 120);
+  } else {
+    const r = period(), rows = rowsIn(r.a, r.b);
+    document.querySelectorAll('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.p === S.preset));
+    $('prev').disabled = !r.prev; $('next').disabled = !r.next;
+    $('period').textContent = `${when(fromMs(r.a))} – ${r.next || toMs(nowLocal()) - r.b > 30 * 60e3 ? when(fromMs(r.b)) : 'ahora'}`;
+    const mx = extreme(rows, 'temp_c', true), mn = extreme(rows, 'temp_c', false), g = extreme(rows, 'wind_gust_kmh', true);
+    const lp = rows.filter((x) => x.pressure_hpa != null).pop();
+    $('ct').textContent = mx && mn ? `${nf(mx.temp_c)}° / ${nf(mn.temp_c)}°` : '';
+    $('cw').textContent = g ? `máx. ${nf(g.wind_gust_kmh)} km/h` : '';
+    $('cr').textContent = `total ${nf(sum(rows, 'precip_mm'))} mm`;
+    $('cp').textContent = lp ? `${nf(lp.pressure_hpa)} hPa` : '';
+    tempChart($('c-temp'), rows, r.a, r.end, 150);
+    windChart($('c-wind'), rows, r.a, r.end, 150);
+    rainChart($('c-rain'), rows, r.a, r.end, 110);
+    pressChart($('c-press'), rows, r.a, r.end, 120);
+  }
+}
+
+// ---------- Controls ----------
+function show(view) { S.view = view; if (view === 'charts') { S.preset = 'day0'; S.off = 0; } render(); window.scrollTo(0, 0); }
+$('toCharts').addEventListener('click', () => { history.pushState({ v: 'charts' }, '', '#graficos'); show('charts'); });
+$('back').addEventListener('click', () => history.back());
+window.addEventListener('popstate', () => show(location.hash === '#graficos' ? 'charts' : 'now'));
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { S.preset = b.dataset.p; S.off = 0; render(); }));
+$('prev').addEventListener('click', () => { S.off += 1; render(); });
+$('next').addEventListener('click', () => { S.off = Math.max(0, S.off - 1); render(); });
+$('refresh').addEventListener('click', () => load(true));
+let resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 150); });
+
+// ---------- Loading ----------
+let busy = false;
+function load() {
+  if (busy) return;
+  busy = true;
+  fetch(DATA_URL, { credentials: 'omit' })
+    .then((res) => { if (!res.ok) throw new Error('el servidor respondió ' + res.status); return res.json(); })
+    .then((d) => {
+      const merge = (lists) => {
+        const byTime = new Map();
+        lists.forEach((l) => l.forEach((r) => byTime.set(r.time_local, r)));
+        return [...byTime.values()].map(cleanRow).filter(Boolean).sort((x, y) => (x.time_local < y.time_local ? -1 : 1));
+      };
+      if (CONFIG.stations) CONFIG.stations.forEach((st) => { S.all[st.id] = merge([parseSheet(d[st.id])]); });
+      else S.all._ = merge([parseConsole(d.cons), parseSheet(d.hist), parseSheet(d.live)]);
+      pick();
+      S.at = d.at;
+      $('loading').hidden = true;
+      render();
+    })
+    .catch((e) => {
+      console.error(e);
+      if (!S.rows.length) $('loading').textContent = 'No se pudieron cargar los datos. Revise la conexión y vuelva a abrir la app.';
+    })
+    .finally(() => { busy = false; });
+}
+if (location.hash === '#graficos') S.view = 'charts';
+load();
+setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>
 <script>
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service worker', e)));
 </script>
